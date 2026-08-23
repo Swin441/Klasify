@@ -20,6 +20,7 @@ import {
   Settings,
   Shield,
   User,
+  UserRound,
   UserCog,
   Users,
   UsersRound,
@@ -83,7 +84,14 @@ import {
 
 interface NavItem {
   href: string;
-  labelKey: string;
+  /**
+   * Translation key for the label. Omit when `label` carries a literal
+   * string — used by newer features whose message keys haven't landed
+   * in messages/*.json yet (kept separate from unrelated i18n WIP).
+   */
+  labelKey?: string;
+  /** Literal label used verbatim when `labelKey` is absent. */
+  label?: string;
   icon: typeof LayoutDashboard;
   /**
    * When true, the nav row renders a small "Beta" chip after the label.
@@ -104,10 +112,13 @@ const navItems: NavItem[] = [
   { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
   { href: "/coaching-catalog", labelKey: "coachingCatalog", icon: Book },
   { href: "/admissions", labelKey: "admissions", icon: GraduationCap },
+  // Student operations (Phase 4) — literal label until the students
+  // message keys land in messages/*.json alongside their feature.
+  { href: "/students", label: "Students", icon: UserRound },
   { href: "/agents", labelKey: "aiAgents", icon: Bot },
 ];
 
-const bottomNavItems = [
+const bottomNavItems: NavItem[] = [
   { href: "/settings", labelKey: "settings", icon: Settings },
 ];
 
@@ -242,7 +253,9 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                     )}
                   >
                     <item.icon className="h-4 w-4" />
-                    <span className="flex-1">{t(item.labelKey as string)}</span>
+                    <span className="flex-1">
+                      {item.label ?? t(item.labelKey as string)}
+                    </span>
                     {item.beta && (
                       <span
                         aria-label={t("beta")}
@@ -291,7 +304,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                     )}
                   >
                     <item.icon className="h-4 w-4" />
-                    {t(item.labelKey as string)}
+                    {item.label ?? t(item.labelKey as string)}
                   </Link>
                 </li>
               );

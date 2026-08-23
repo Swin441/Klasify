@@ -18,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ConfirmDeleteDialog } from "@/components/coaching/confirm-delete-dialog";
+import { BatchOperationsSheet } from "@/components/students/batch-operations-sheet";
 
 interface Exam { id: string; name: string; }
 interface Course { id: string; name: string; exam?: Exam | null; }
@@ -46,6 +47,8 @@ export default function BatchesPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [remainingId, setRemainingId] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
+  // Batch whose student-operations sheet is open (Phase 4).
+  const [operationsBatchId, setOperationsBatchId] = useState<string | null>(null);
 
   const fetchBatches = useCallback(async () => {
     setLoading(true);
@@ -150,6 +153,13 @@ export default function BatchesPage() {
                     <TableCell>{batch.status ?? "-"}</TableCell>
                     <TableCell>{new Date(batch.created_at).toLocaleDateString()}</TableCell>
                     <TableCell className="space-x-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setOperationsBatchId(batch.id)}
+                        className="text-primary hover:underline"
+                      >
+                        Students
+                      </button>
                       <Link href={`/coaching-catalog/batches/${batch.id}/edit`} className="text-primary hover:underline">{t("edit")}</Link>
                       {canSendMessages && (
                         <button type="button" onClick={() => setRemainingId(batch.id)} className="text-destructive hover:underline">{t("delete")}</button>
@@ -173,6 +183,38 @@ export default function BatchesPage() {
         onConfirm={() => void handleDelete()}
         onCancel={() => setRemainingId(null)}
       />
+
+      {/* Phase 4 — batch student operations. The batch object comes from
+          the already-loaded list (course/exam resolved below), so the
+          sheet needs no extra fetch for batch metadata. */}
+      {(() => {
+        const batch = batches.find((b) => b.id === operationsBatchId) ?? null;
+        if (!batch) return null;
+        const course = batch.course ?? (batch.course_id ? courseMap.get(batch.course_id) : null);
+        return (
+          <BatchOperationsSheet
+            open={operationsBatchId !== null}
+            onOpenChange={(open) => {
+              if (!open) setOperationsBatchId(null);
+            }}
+            batch={{
+              id: batch.id,
+              name: batch.name ?? "",
+              status: batch.status ?? null,
+              classTiming: batch.class_timing ?? null,
+              startDate: batch.start_date ?? null,
+              endDate: batch.end_date ?? null,
+              mode: batch.mode ?? null,
+              capacity: batch.capacity ?? null,
+              fee: batch.fee ?? null,
+            }}
+            courseName={course?.name ?? null}
+            examName={course?.exam?.name ?? null}
+            defaultCurrency={defaultCurrency}
+            canEdit={canSendMessages}
+          />
+        );
+      })()}
     </div>
   );
 }

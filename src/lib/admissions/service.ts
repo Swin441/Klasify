@@ -93,8 +93,23 @@ export interface AdmissionRow {
   updated_at: string;
 }
 
+export interface AdmissionDealSummary {
+  id: string;
+  title: string | null;
+  /** Qualification location captured on the source deal (migration 042). */
+  location?: string | null;
+  exam?: { id: string; name: string } | null;
+}
+
 export interface AdmissionDetailRow extends AdmissionRow {
-  contact?: { id: string; name: string | null; phone: string } | null;
+  contact?: {
+    id: string;
+    name: string | null;
+    phone: string;
+    /** Nullable column on contacts (migration 001); embedded for the
+     *  unified student views when present. */
+    email?: string | null;
+  } | null;
   course?: { id: string; name: string; fee: number; mode: string } | null;
   batch?: {
     id: string;
@@ -106,6 +121,8 @@ export interface AdmissionDetailRow extends AdmissionRow {
   counsellor_name?: string | null;
   created_by_name?: string | null;
   student_profile?: StudentProfileRow | null;
+  /** Source deal resolved by getAdmission (absent from list rows). */
+  deal?: AdmissionDealSummary | null;
 }
 
 export interface StudentProfileRow {
@@ -126,7 +143,7 @@ const ADMISSION_SELECT = `
   admission_date, total_fee, amount_paid, payment_status,
   payment_date, payment_reference, status, counsellor_id, notes,
   created_by, created_at, updated_at,
-  contact:contacts(id, name, phone),
+  contact:contacts(id, name, phone, email),
   course:courses(id, name, fee, mode),
   batch:batches(id, name, class_timing, start_date, end_date)
 `
@@ -484,16 +501,20 @@ export async function getAdmission(
   row.student_profile = await attachStudentProfile(db, accountId, id);
 
   // Resolve the exam through the source deal's qualification so the
-  // detail page can show the exam by name.
+  // detail page can show the exam by name. Location rides along for
+  // the unified student views.
   const { data: deal, error: dealError } = await db
     .from('deals')
-    .select('id, title, exam:exams(id, name)')
+    .select('id, title, location, exam:exams(id, name)')
     .eq('account_id', accountId)
     .eq('id', row.deal_id)
     .maybeSingle();
   throwIfError(dealError, 'Failed to load the source deal');
   if (deal) {
-    (row as unknown as Record<string, unknown>)['deal'] = deal;
+    // supabase-js generics model the to-one exam embed as an array
+    // without generated Database types; at runtime PostgREST returns
+    // the single related exam object.
+    row.deal = deal as unknown as AdmissionDealSummary;
   }
   return row;
 }
