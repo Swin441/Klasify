@@ -6,6 +6,7 @@ import type { Pipeline, PipelineStage, Deal } from "@/types";
 import { PipelineBoard } from "@/components/pipelines/pipeline-board";
 import { PipelineSettings } from "@/components/pipelines/pipeline-settings";
 import { DealForm } from "@/components/pipelines/deal-form";
+import { DealDetailSheet } from "@/components/pipelines/deal-detail-sheet";
 import { PipelineAnalytics } from "@/components/pipelines/pipeline-analytics";
 import { Button } from "@/components/ui/button";
 import {
@@ -69,6 +70,11 @@ export default function PipelinesPage() {
   const [dealFormOpen, setDealFormOpen] = useState(false);
   const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
   const [defaultStageId, setDefaultStageId] = useState<string>("");
+
+  // Clicking a deal card opens the read-only detail sheet; "Edit deal"
+  // inside it hands over to the edit form below.
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailDeal, setDetailDeal] = useState<Deal | null>(null);
 
   // Guard against double-seeding (React StrictMode double-effect in dev).
   const seedAttempted = useRef(false);
@@ -242,7 +248,15 @@ export default function PipelinesPage() {
     [stages],
   );
 
+  // Board card click → read-only detail view.
+  const handleViewDeal = useCallback((deal: Deal) => {
+    setDetailDeal(deal);
+    setDetailOpen(true);
+  }, []);
+
+  // Detail sheet "Edit deal" → existing edit form.
   const handleEditDeal = useCallback((deal: Deal) => {
+    setDetailOpen(false);
     setEditingDeal(deal);
     setDefaultStageId(deal.stage_id);
     setDealFormOpen(true);
@@ -419,7 +433,7 @@ export default function PipelinesPage() {
             deals={deals}
             onDealMoved={handleDealMoved}
             onAddDeal={handleAddDeal}
-            onEditDeal={handleEditDeal}
+            onEditDeal={handleViewDeal}
           />
         </>
       )}
@@ -479,6 +493,15 @@ export default function PipelinesPage() {
           }}
         />
       )}
+
+      {/* Deal Detail (Sheet) */}
+      <DealDetailSheet
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        deal={detailDeal}
+        stages={stages}
+        onEdit={handleEditDeal}
+      />
 
       {/* Deal Form (Sheet) */}
       <DealForm

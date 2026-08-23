@@ -1,10 +1,28 @@
 import { NextResponse } from 'next/server'
-import { requireRole, toErrorResponse } from '@/lib/auth/account'
+import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
 import {
   DealValidationError,
   createDeal,
   type DealCreateInput,
 } from '@/lib/deals/service'
+
+export async function GET() {
+  try {
+    const { supabase, accountId } = await getCurrentAccount()
+    const { data, error } = await supabase
+      .from('deals')
+      .select(
+        `id, title, contact:contacts(id, name, phone),
+         exam:exams(id, name), course:courses(id, name), batch:batches(id, name)`,
+      )
+      .eq('account_id', accountId)
+      .order('created_at', { ascending: false })
+    if (error) throw error
+    return NextResponse.json({ deals: data ?? [] })
+  } catch (error) {
+    return toErrorResponse(error)
+  }
+}
 
 export async function POST(request: Request) {
   try {

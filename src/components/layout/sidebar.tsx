@@ -26,6 +26,7 @@ import {
   Workflow,
   X,
   Zap,
+  GraduationCap,
 } from "lucide-react";
 import type { AccountRole } from "@/lib/auth/roles";
 
@@ -100,6 +101,7 @@ const navItems: NavItem[] = [
   { href: "/broadcasts", labelKey: "broadcasts", icon: Radio },
   { href: "/automations", labelKey: "automations", icon: Zap },
   { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
+  { href: "/admissions", labelKey: "admissions", icon: GraduationCap },
   { href: "/agents", labelKey: "aiAgents", icon: Bot },
 ];
 
