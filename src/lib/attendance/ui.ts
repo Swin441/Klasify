@@ -11,6 +11,10 @@
 
 import type { AttendanceStatus } from './validation'
 
+// Type-only import: service owns the wire contract; ui.ts only shapes
+// what the service already returns (no cycle — service never imports ui).
+import type { AttendanceHistoryRow } from './service'
+
 /** One editable roster row on the attendance screen. */
 export interface RosterEntry {
   /** The admission row id — also attendance_records.admission_id. */
@@ -78,4 +82,58 @@ export function buildSavePayload(
     admission_id: entry.admissionId,
     status: normalizeStatus(entry.status),
   }));
+}
+
+// ------------------------------------------------------------
+// Student history (drawer)
+// ------------------------------------------------------------
+
+export interface AttendanceHistorySummary {
+  total: number;
+  present: number;
+  absent: number;
+  late: number;
+}
+
+/** Headline counts for the history drawer's summary card. */
+export function summarizeHistory(
+  rows: readonly AttendanceHistoryRow[],
+): AttendanceHistorySummary {
+  const summary: AttendanceHistorySummary = {
+    total: rows.length,
+    present: 0,
+    absent: 0,
+    late: 0,
+  };
+  for (const row of rows) {
+    summary[normalizeStatus(row.status)] += 1;
+  }
+  return summary;
+}
+
+/**
+ * ((present + late) / total sessions) × 100, rounded to the nearest
+ * whole percent. Late counts as attended. Returns null when there are
+ * no sessions so callers can show an explicit empty representation
+ * instead of a fake 0% or NaN.
+ */
+export function attendancePercentage(
+  summary: AttendanceHistorySummary,
+): number | null {
+  if (summary.total === 0) return null;
+  const attended = summary.present + summary.late;
+  return Math.round((attended / summary.total) * 100);
+}
+
+/**
+ * Newest sessions first ('YYYY-MM-DD' compares correctly as a plain
+ * string). Returns a new array; ties keep their original order
+ * (Array#sort is stable), and the input is never mutated.
+ */
+export function sortHistoryDesc(
+  rows: readonly AttendanceHistoryRow[],
+): AttendanceHistoryRow[] {
+  return [...rows].sort((a, b) =>
+    a.session_date < b.session_date ? 1 : a.session_date > b.session_date ? -1 : 0,
+  );
 }

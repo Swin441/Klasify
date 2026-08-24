@@ -25,6 +25,7 @@ import type { AttendanceStatus } from '@/lib/attendance/validation';
 import type { RosterEntryRow } from '@/lib/attendance/service';
 import { normalizeStatus, type RosterEntry } from '@/lib/attendance/ui';
 import { RosterEditor } from '@/components/attendance/roster-editor';
+import { StudentAttendanceHistoryDrawer } from '@/components/attendance/student-attendance-history-drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
@@ -55,6 +56,8 @@ export default function AttendancePage() {
   const [loadingRoster, setLoadingRoster] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // The roster entry whose history drawer is open (null = closed).
+  const [historyStudent, setHistoryStudent] = useState<RosterEntry | null>(null);
 
   // Guards against out-of-order roster responses when the user
   // flips batch/date quickly; only the newest request may land.
@@ -254,9 +257,24 @@ export default function AttendancePage() {
         </section>
       ) : (
         <section className="rounded-lg border border-border bg-card p-4">
-          <RosterEditor entries={entries} canEdit={canEdit} saving={saving} onSave={handleSave} />
+          <RosterEditor
+            entries={entries}
+            canEdit={canEdit}
+            saving={saving}
+            onSave={handleSave}
+            onOpenHistory={setHistoryStudent}
+          />
         </section>
       )}
+
+      <StudentAttendanceHistoryDrawer
+        open={historyStudent !== null}
+        onOpenChange={(next) => {
+          if (!next) setHistoryStudent(null);
+        }}
+        student={historyStudent}
+        batchName={selectedBatchName ?? null}
+      />
     </div>
   );
 }

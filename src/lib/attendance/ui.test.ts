@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
+// The history row type is owned by the service wire contract.
+import type { AttendanceHistoryRow } from './service';
 import {
+  attendancePercentage,
   buildSavePayload,
   markAllPresent,
   normalizeStatus,
+  sortHistoryDesc,
+  summarizeHistory,
   summarizeRoster,
   type RosterEntry,
 } from './ui';
@@ -80,5 +85,88 @@ describe('buildSavePayload', () => {
       { admission_id: 'adm-1', status: 'present' },
       { admission_id: 'adm-2', status: 'absent' },
     ]);
+  });
+});
+
+describe('summarizeHistory', () => {
+  const row = (
+    status: AttendanceHistoryRow['status'],
+    date = '2026-01-01',
+  ): AttendanceHistoryRow => ({
+    session_date: date,
+    status,
+    marked_at: `${date}T10:00:00Z`,
+  });
+
+  it('counts each status across mixed records', () => {
+    expect(
+      summarizeHistory([
+        row('present'),
+        row('absent'),
+        row('late'),
+        row('present', '2026-01-02'),
+      ]),
+    ).toEqual({ total: 4, present: 2, absent: 1, late: 1 });
+  });
+
+  it('returns all zeros for an empty history', () => {
+    expect(summarizeHistory([])).toEqual({
+      total: 0,
+      present: 0,
+      absent: 0,
+      late: 0,
+    });
+  });
+});
+
+describe('attendancePercentage', () => {
+  it('counts Late as attended ((present + late) / total)', () => {
+    expect(attendancePercentage({ total: 4, present: 2, absent: 1, late: 1 })).toBe(
+      75,
+    );
+  });
+
+  it('rounds to the nearest whole percent', () => {
+    expect(attendancePercentage({ total: 3, present: 2, absent: 1, late: 0 })).toBe(
+      67,
+    );
+  });
+
+  it('never divides by zero when no sessions exist', () => {
+    expect(attendancePercentage({ total: 0, present: 0, absent: 0, late: 0 })).toBeNull();
+  });
+
+  it('yields 0 when every session was missed', () => {
+    expect(attendancePercentage({ total: 2, present: 0, absent: 2, late: 0 })).toBe(0);
+  });
+});
+
+describe('sortHistoryDesc', () => {
+  const row = (status: AttendanceHistoryRow['status'], date: string): AttendanceHistoryRow => ({
+    session_date: date,
+    status,
+    marked_at: `${date}T10:00:00Z`,
+  });
+
+  it('orders newest sessions first without mutating the input', () => {
+    const rows = [
+      row('present', '2026-01-01'),
+      row('absent', '2026-02-01'),
+      row('late', '2026-01-15'),
+    ];
+    const sorted = sortHistoryDesc(rows);
+    expect(sorted.map((r) => r.session_date)).toEqual([
+      '2026-02-01',
+      '2026-01-15',
+      '2026-01-01',
+    ]);
+    expect(sorted).not.toBe(rows);
+    expect(rows[0]?.session_date).toBe('2026-01-01');
+  });
+
+  it('keeps empty and single-item histories intact', () => {
+    expect(sortHistoryDesc([])).toEqual([]);
+    const single = [row('late', '2026-03-01')];
+    expect(sortHistoryDesc(single).map((r) => r.session_date)).toEqual(['2026-03-01']);
   });
 });

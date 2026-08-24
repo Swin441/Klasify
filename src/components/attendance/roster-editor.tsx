@@ -36,6 +36,12 @@ interface RosterEditorProps {
   canEdit: boolean;
   saving: boolean;
   onSave: (records: ReturnType<typeof buildSavePayload>) => void | Promise<void>;
+  /**
+   * When provided, student names become buttons that open the
+   * attendance history drawer. Status editing stays on the right-hand
+   * side so the two interactions never overlap.
+   */
+  onOpenHistory?: (entry: RosterEntry) => void;
 }
 
 const STATUS_OPTIONS: Array<{
@@ -67,7 +73,13 @@ const STATUS_OPTIONS: Array<{
   },
 ];
 
-export function RosterEditor({ entries, canEdit, saving, onSave }: RosterEditorProps) {
+export function RosterEditor({
+  entries,
+  canEdit,
+  saving,
+  onSave,
+  onOpenHistory,
+}: RosterEditorProps) {
   const [drafts, setDrafts] = useState<Record<string, AttendanceStatus>>({});
 
   // Re-seed drafts whenever a fresh roster lands (initial load or the
@@ -157,7 +169,18 @@ export function RosterEditor({ entries, canEdit, saving, onSave }: RosterEditorP
             {currentEntries.map((item) => (
               <TableRow key={item.admissionId}>
                 <TableCell>
-                  <p className="text-sm font-medium">{item.displayName}</p>
+                  {onOpenHistory ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenHistory(item)}
+                      title="View attendance history"
+                      className="rounded-sm text-left text-sm font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                    >
+                      {item.displayName}
+                    </button>
+                  ) : (
+                    <p className="text-sm font-medium">{item.displayName}</p>
+                  )}
                   <p className="text-xs text-muted-foreground">{item.subtitle}</p>
                 </TableCell>
                 <TableCell>

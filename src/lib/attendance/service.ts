@@ -193,13 +193,23 @@ export async function saveAttendance(
 }
 
 /**
+ * One row of a student's attendance history, as returned by
+ * `getStudentHistory` and GET /api/attendance/students/[admissionId]/history.
+ */
+export interface AttendanceHistoryRow {
+  session_date: string
+  status: AttendanceStatus
+  marked_at: string
+}
+
+/**
  * History for a student.
  */
 export async function getStudentHistory(
   db: SupabaseClient,
   accountId: string,
   admissionId: string,
-): Promise<Array<{ session_date: string; status: string; marked_at: string }>> {
+): Promise<Array<AttendanceHistoryRow>> {
   // Verify admission
   const { data: adm, error: admErr } = await db
     .from('admissions')
