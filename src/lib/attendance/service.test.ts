@@ -131,23 +131,68 @@ describe('saveAttendance', () => {
 });
 
 describe('getRosterWithAttendance', () => {
-  it('returns the session and roster with statuses from saved records', async () => {
-    const otherAdmissionId = '22222222-2222-4222-8222-222222222222';
+  it('returns explicit admission vs attendance fields from saved records', async () => {
+    const admittedId = '22222222-2222-4222-8222-222222222222';
+    const cancelledId = '33333333-3333-4333-8333-333333333333';
     const db = makeDb({
       batches: ok({ id: BATCH_ID }),
-      admissions: ok([{ id: ADMISSION_ID }, { id: otherAdmissionId }]),
+      admissions: ok([
+        {
+          id: ADMISSION_ID,
+          status: 'admitted',
+          contact: { name: 'Aarav Sharma', phone: '+91 98765 43210' },
+        },
+        {
+          id: admittedId,
+          status: 'admitted',
+          contact: { name: 'Diya Patel', phone: '+91 90000 11111' },
+        },
+        { id: cancelledId, status: 'cancelled', contact: null },
+      ]),
       attendance_sessions: ok({ id: 'session-1' }),
-      attendance_records: ok([{ admission_id: ADMISSION_ID, status: 'absent' }]),
+      attendance_records: ok([
+        { admission_id: ADMISSION_ID, status: 'absent' },
+        { admission_id: admittedId, status: 'late' },
+      ]),
     });
 
-    const { session, roster } = await getRosterWithAttendance(db, ACCOUNT_ID, BATCH_ID, DATE);
+    const { roster } = await getRosterWithAttendance(db, ACCOUNT_ID, BATCH_ID, DATE);
 
-    expect(session).toMatchObject({ id: 'session-1' });
-    expect(Array.isArray(roster)).toBe(true);
-    expect(roster).toHaveLength(2);
-    expect(roster[0]).toMatchObject({ id: ADMISSION_ID, status: 'absent' });
-    // Admissions without a saved record default to "present".
-    expect(roster[1]).toMatchObject({ id: otherAdmissionId, status: 'present' });
+    expect(roster).toHaveLength(3);
+
+    // Saved attendance wins, and the admission lifecycle status
+    // survives alongside it as a separate field.
+    expect(roster[0]).toEqual({
+      admission_id: ADMISSION_ID,
+      admission_status: 'admitted',
+      student_name: 'Aarav Sharma',
+      student_phone: '+91 98765 43210',
+      attendance_status: 'absent',
+    });
+    expect(roster[1]).toMatchObject({
+      admission_id: admittedId,
+      admission_status: 'admitted',
+      student_name: 'Diya Patel',
+      attendance_status: 'late',
+    });
+
+    // The two meanings live in distinct fields — the ambiguous shared
+    // `status` key is gone entirely.
+    for (const row of roster) {
+      expect(row).toHaveProperty('admission_status');
+      expect(row).toHaveProperty('attendance_status');
+      expect(row).not.toHaveProperty('status');
+    }
+
+    // Admissions without a saved record default to "present";
+    // lifecycle status (even 'cancelled') is still preserved.
+    expect(roster[2]).toMatchObject({
+      admission_id: cancelledId,
+      admission_status: 'cancelled',
+      attendance_status: 'present',
+      student_name: null,
+      student_phone: null,
+    });
   });
 
   it('throws AttendanceNotFoundError when the batch does not exist', async () => {

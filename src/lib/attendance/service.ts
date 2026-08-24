@@ -1,5 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { validateAttendanceDate, validateAttendanceSaveInput, type AttendanceRecordInput } from './validation'
+import {
+  validateAttendanceDate,
+  validateAttendanceSaveInput,
+  type AttendanceRecordInput,
+  type AttendanceStatus,
+} from './validation'
 
 export type AttendanceSaveResult = { sessionId: string }
 
@@ -43,6 +48,23 @@ export async function findSession(
 }
 
 /**
+ * Explicit roster row contract returned by `getRosterWithAttendance`.
+ *
+ * Admission data and attendance data are deliberately kept apart:
+ * `admission_status` is the admission lifecycle value ('admitted' |
+ * 'cancelled'), while `attendance_status` is the mark for the
+ * requested date ('present' | 'absent' | 'late'). They can never
+ * overwrite each other because they are distinct fields.
+ */
+export type RosterEntryRow = {
+  admission_id: string
+  admission_status: string
+  student_name: string | null
+  student_phone: string | null
+  attendance_status: AttendanceStatus
+}
+
+/**
  * Retrieve roster for a batch/session.
  */
 export async function getRosterWithAttendance(
@@ -50,7 +72,7 @@ export async function getRosterWithAttendance(
   accountId: string,
   batchId: string,
   date: string,
-): Promise<{ session: any | null; roster: Array<any> }> {
+): Promise<{ session: any | null; roster: Array<RosterEntryRow> }> {
   const dateErr = validateAttendanceDate(date)
   if (dateErr) throw new AttendanceValidationError(dateErr)
 
@@ -64,10 +86,12 @@ export async function getRosterWithAttendance(
   if (batchErr) throw new Error('Failed to query batches')
   if (!batch) throw new AttendanceNotFoundError('Batch not found')
 
-  // Load admissions for this account/batch
+  // Load admissions for this account/batch, embedding the student's
+  // contact (same FK-embedding pattern as the admissions service) so
+  // callers get display names straight from this single query.
   const { data: admissions, error: admErr } = await db
     .from('admissions')
-    .select('*')
+    .select('id, status, contact:contacts(id, name, phone)')
     .eq('account_id', accountId)
     .eq('batch_id', batchId)
   if (admErr) throw new Error('Failed to query admissions')
@@ -85,10 +109,19 @@ export async function getRosterWithAttendance(
       attendanceMap.set(r.admission_id, r.status)
     }
   }
-  const roster = admissions.map((adm: any) => ({
-    ...adm,
-    status: attendanceMap.get(adm.id) ?? 'present',
-  }))
+  const roster = admissions.map((adm: any): RosterEntryRow => {
+    const contact = (adm.contact ?? null) as {
+      name?: string | null
+      phone?: string | null
+    } | null
+    return {
+      admission_id: adm.id,
+      admission_status: String(adm.status ?? ''),
+      student_name: contact?.name ?? null,
+      student_phone: contact?.phone ?? null,
+      attendance_status: (attendanceMap.get(adm.id) ?? 'present') as AttendanceStatus,
+    }
+  })
   return { session, roster }
 }
 

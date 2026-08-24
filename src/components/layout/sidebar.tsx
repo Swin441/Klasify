@@ -10,6 +10,7 @@ import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import {
   Bell,
   Bot,
+  CalendarCheck,
   Crown,
   CalendarClock,
   GitBranch,
@@ -115,6 +116,9 @@ const navItems: NavItem[] = [
   // Student operations (Phase 4) — literal label until the students
   // message keys land in messages/*.json alongside their feature.
   { href: "/students", label: "Students", icon: UserRound },
+  // Attendance operations (Phase 5) — literal label until its message
+  // keys land in messages/*.json alongside the feature.
+  { href: "/attendance", label: "Attendance", icon: CalendarCheck },
   { href: "/agents", labelKey: "aiAgents", icon: Bot },
 ];
 
