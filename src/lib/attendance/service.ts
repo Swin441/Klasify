@@ -1,0 +1,202 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { validateAttendanceDate, validateAttendanceSaveInput, type AttendanceRecordInput } from './validation'
+
+export type AttendanceSaveResult = { sessionId: string }
+
+/**
+ * Service‑layer errors closely match patterns used by other services (e.g. admissions).  They are used in API routes to map to appropriate HTTP status codes.
+ */
+export class AttendanceValidationError extends Error {
+  readonly status = 400 as const
+  constructor(message: string) {
+    super(message)
+    this.name = 'AttendanceValidationError'
+  }
+}
+
+export class AttendanceNotFoundError extends Error {
+  readonly status = 404 as const
+  constructor(message: string) {
+    super(message)
+    this.name = 'AttendanceNotFoundError'
+  }
+}
+
+/**
+ * Find an attendance session by account, batch and date.
+ */
+export async function findSession(
+  db: SupabaseClient,
+  accountId: string,
+  batchId: string,
+  date: string,
+): Promise<any | null> {
+  const { data, error } = await db
+    .from('attendance_sessions')
+    .select('*')
+    .eq('account_id', accountId)
+    .eq('batch_id', batchId)
+    .eq('attendance_date', date)
+    .maybeSingle()
+  if (error) throw new Error('Failed to query attendance_sessions')
+  return data ?? null
+}
+
+/**
+ * Retrieve roster for a batch/session.
+ */
+export async function getRosterWithAttendance(
+  db: SupabaseClient,
+  accountId: string,
+  batchId: string,
+  date: string,
+): Promise<{ session: any | null; roster: Array<any> }> {
+  const dateErr = validateAttendanceDate(date)
+  if (dateErr) throw new AttendanceValidationError(dateErr)
+
+  // Verify batch ownership
+  const { data: batch, error: batchErr } = await db
+    .from('batches')
+    .select('id')
+    .eq('account_id', accountId)
+    .eq('id', batchId)
+    .maybeSingle()
+  if (batchErr) throw new Error('Failed to query batches')
+  if (!batch) throw new AttendanceNotFoundError('Batch not found')
+
+  // Load admissions for this account/batch
+  const { data: admissions, error: admErr } = await db
+    .from('admissions')
+    .select('*')
+    .eq('account_id', accountId)
+    .eq('batch_id', batchId)
+  if (admErr) throw new Error('Failed to query admissions')
+
+  const session = await findSession(db, accountId, batchId, date)
+  const attendanceMap: Map<string, string> = new Map()
+  if (session) {
+    const { data: records, error: recErr } = await db
+      .from('attendance_records')
+      .select('admission_id,status')
+      .eq('account_id', accountId)
+      .eq('session_id', session.id)
+    if (recErr) throw new Error('Failed to query attendance_records')
+    for (const r of records ?? []) {
+      attendanceMap.set(r.admission_id, r.status)
+    }
+  }
+  const roster = admissions.map((adm: any) => ({
+    ...adm,
+    status: attendanceMap.get(adm.id) ?? 'present',
+  }))
+  return { session, roster }
+}
+
+/**
+ * Persist attendance session & records.
+ */
+export async function saveAttendance(
+  db: SupabaseClient,
+  accountId: string,
+  batchId: string,
+  date: string,
+  records: AttendanceRecordInput[],
+): Promise<AttendanceSaveResult> {
+  const payloadErr = validateAttendanceSaveInput({ date, records })
+  if (payloadErr) throw new AttendanceValidationError(payloadErr)
+
+  // Verify batch exists
+  const { data: batch, error: batchErr } = await db
+    .from('batches')
+    .select('id')
+    .eq('account_id', accountId)
+    .eq('id', batchId)
+    .maybeSingle()
+  if (batchErr) throw new Error('Failed to query batches')
+  if (!batch) throw new AttendanceNotFoundError('Batch not found')
+
+  // Verify submissions belong to this account & batch
+  const { data: admissions, error: admFetchErr } = await db
+    .from('admissions')
+    .select('id')
+    .eq('account_id', accountId)
+    .eq('batch_id', batchId)
+  if (admFetchErr) throw new Error('Failed to query admissions')
+  const admissionIds = new Set(admissions.map((a: any) => a.id))
+  for (const rec of records) {
+    if (!admissionIds.has(rec.admission_id)) {
+      throw new AttendanceValidationError(`admission_id ${rec.admission_id} not part of batch`)
+    }
+  }
+
+  // Upsert session
+  let session = await findSession(db, accountId, batchId, date)
+  if (!session) {
+    const { data: sessData, error: sessErr } = await db
+      .from('attendance_sessions')
+      .insert({
+        account_id: accountId,
+        batch_id: batchId,
+        attendance_date: date,
+        created_by: accountId,
+      })
+      .select('id')
+      .single()
+    if (sessErr) throw new Error('Failed to insert attendance_session')
+    session = sessData
+  }
+
+  const upsertPayload = records.map((rec) => ({
+    account_id: accountId,
+    session_id: session.id,
+    admission_id: rec.admission_id,
+    status: rec.status,
+  }))
+  const { error: upErr } = await db
+    .from('attendance_records')
+    .upsert(upsertPayload, { onConflict: 'account_id,session_id,admission_id' })
+  if (upErr) throw new Error('Failed to upsert attendance_records')
+  return { sessionId: session.id }
+}
+
+/**
+ * History for a student.
+ */
+export async function getStudentHistory(
+  db: SupabaseClient,
+  accountId: string,
+  admissionId: string,
+): Promise<Array<{ session_date: string; status: string; marked_at: string }>> {
+  // Verify admission
+  const { data: adm, error: admErr } = await db
+    .from('admissions')
+    .select('id')
+    .eq('account_id', accountId)
+    .eq('id', admissionId)
+    .maybeSingle()
+  if (admErr) throw new Error('Failed to query admissions')
+  if (!adm) throw new AttendanceNotFoundError('Admission not found')
+
+  // Fetch records
+  const { data: records, error: recErr } = await db
+    .from('attendance_records')
+    .select('session_id,status,marked_at')
+    .eq('account_id', accountId)
+    .eq('admission_id', admissionId)
+  if (recErr) throw new Error('Failed to query attendance_records')
+  const sessionIds = records.map((r: any) => r.session_id)
+  const { data: sessions, error: sessErr } = await db
+    .from('attendance_sessions')
+    .select('id,attendance_date')
+    .in('id', sessionIds)
+  if (sessErr) throw new Error('Failed to query attendance_sessions')
+  const sessionMap = new Map<string, string>()
+  for (const s of sessions ?? []) {
+    sessionMap.set(s.id, s.attendance_date)
+  }
+  return records.map((r: any) => ({
+    session_date: sessionMap.get(r.session_id) ?? '',
+    status: r.status,
+    marked_at: r.marked_at,
+  }))
+}
