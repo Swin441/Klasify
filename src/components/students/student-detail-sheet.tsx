@@ -27,6 +27,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
   BookOpen,
   CalendarClock,
+  GraduationCap,
   IndianRupee,
   Pencil,
   UserRound,
@@ -51,6 +52,7 @@ import { EditAdmissionSheet } from '@/components/admissions/edit-admission-sheet
 import { RecordPaymentSheet } from '@/components/admissions/record-payment-sheet';
 import { StudentProfileSheet } from '@/components/admissions/student-profile-sheet';
 import { StudentFeesDrawer } from '@/components/fees/student-fees-drawer';
+import { StudentExamHistoryDrawer } from '@/components/exams/student-exam-history-drawer';
 
 interface StudentDetailSheetProps {
   open: boolean;
@@ -120,6 +122,8 @@ export function StudentDetailSheet({
   const [profileOpen, setProfileOpen] = useState(false);
   // Phase 6: full fees & payments ledger (history + recording).
   const [feesOpen, setFeesOpen] = useState(false);
+  // Phase 7: student exam history drawer.
+  const [examHistoryOpen, setExamHistoryOpen] = useState(false);
 
   const loadStudent = useCallback(async () => {
     if (!admissionId) return;
@@ -151,6 +155,7 @@ export function StudentDetailSheet({
       setPaymentOpen(false);
       setProfileOpen(false);
       setFeesOpen(false);
+      setExamHistoryOpen(false);
       return;
     }
     void loadStudent();
@@ -390,6 +395,16 @@ export function StudentDetailSheet({
                           <UserRound className="mr-1.5 size-4" />
                           Profile
                         </Button>
+                        {/* Phase 7: exam history (read-only for all roles). */}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="col-span-2"
+                          onClick={() => setExamHistoryOpen(true)}
+                        >
+                          <GraduationCap className="mr-1.5 size-4" />
+                          Exam history
+                        </Button>
                       </div>
                     </>
                   ) : (
@@ -441,6 +456,12 @@ export function StudentDetailSheet({
             admission={student}
             canEdit={canEdit && !isCancelled}
             defaultCurrency={defaultCurrency}
+          />
+          <StudentExamHistoryDrawer
+            open={examHistoryOpen}
+            onOpenChange={setExamHistoryOpen}
+            admissionId={student.id}
+            studentName={student.contact?.name ?? null}
           />
         </>
       ) : null}
