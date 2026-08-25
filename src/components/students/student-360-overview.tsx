@@ -1,0 +1,533 @@
+'use client';
+
+// ============================================================
+// Student360Overview — the premium Student 360° dashboard inside
+// the StudentDetailSheet.
+//
+// Loads the single aggregated snapshot from
+// GET /api/students/[admissionId]/overview (account-scoped, 404 for
+// foreign/unknown) and renders the operational command center.
+// Loading uses skeletons; errors offer Retry; a request ref guards
+// against stale responses when the selected student changes fast.
+// ============================================================
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  CalendarDays,
+  GraduationCap,
+  IndianRupee,
+  RotateCcw,
+  TriangleAlert,
+} from 'lucide-react';
+import type { StudentOverview } from '@/lib/students/overview';
+import type { StudentActivityItem } from '@/lib/students/ui';
+import { formatCurrency } from '@/lib/currency';
+import { formatAdmissionDate } from '@/lib/admissions/ui';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { PaymentStatusBadge } from '@/components/admissions/admission-status-badge';
+
+export interface Student360OverviewProps {
+  admissionId: string | null;
+  /** False hides mutating actions (viewer roles). */
+  canEdit: boolean;
+  defaultCurrency: string;
+  /** Opens the existing drawers from the parent detail sheet. */
+  onOpenAttendance: () => void;
+  onOpenFees: () => void;
+  onOpenExamHistory: () => void;
+}
+
+export function Student360Overview({
+  admissionId,
+  canEdit,
+  defaultCurrency,
+  onOpenAttendance,
+  onOpenFees,
+  onOpenExamHistory,
+}: Student360OverviewProps) {
+  const [overview, setOverview] = useState<StudentOverview | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
+  const requestRef = useRef(0);
+
+  useEffect(() => {
+    setOverview(null);
+    setError(null);
+    if (!admissionId) {
+      setLoading(false);
+      return;
+    }
+    const requestId = ++requestRef.current;
+    setLoading(true);
+    (async () => {
+      try {
+        const resp = await fetch(
+          `/api/students/${encodeURIComponent(admissionId)}/overview`,
+        );
+        const body = (await resp.json().catch(() => null)) as
+          | { overview?: StudentOverview; error?: string }
+          | null;
+        if (requestRef.current !== requestId) return;
+        if (!resp.ok) {
+          throw new Error(body?.error ?? `Could not load (HTTP ${resp.status})`);
+        }
+        setOverview(body?.overview ?? null);
+      } catch (err) {
+        if (requestRef.current !== requestId) return;
+        setError(
+          err instanceof Error ? err.message : 'Could not load the overview',
+        );
+      } finally {
+        if (requestRef.current === requestId) setLoading(false);
+      }
+    })();
+  }, [admissionId, retryNonce]);
+
+  if (loading) return <OverviewSkeleton />;
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-start gap-3 rounded-lg border border-red-500/30 bg-red-500/5 p-3 sm:flex-row sm:items-center">
+        <TriangleAlert className="size-5 shrink-0 text-red-500" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium text-red-600 dark:text-red-400">
+            Could not load the student overview
+          </p>
+          <p className="mt-0.5 break-words text-xs text-muted-foreground">{error}</p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setRetryNonce((nonce) => nonce + 1)}
+        >
+          <RotateCcw className="size-4" /> Retry
+        </Button>
+      </div>
+    );
+  }
+
+  if (!overview) {
+    return (
+      <div className="flex flex-col items-center gap-2 py-12 text-center">
+        <GraduationCap className="size-8 text-muted-foreground" />
+        <p className="text-sm font-medium">No overview available</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <IdentityHeader overview={overview} />
+      <MetricRow overview={overview} currency={defaultCurrency} />
+      {overview.attention.length > 0 ? (
+        <AttentionPanel items={overview.attention} />
+      ) : null}
+      <ActivityTimeline items={overview.recentActivity} currency={defaultCurrency} />
+      <AcademicContext overview={overview} currency={defaultCurrency} />
+      <QuickActions
+        canEdit={canEdit}
+        onOpenAttendance={onOpenAttendance}
+        onOpenFees={onOpenFees}
+        onOpenExamHistory={onOpenExamHistory}
+      />
+    </div>
+  );
+}
+// ------------------------------------------------------------
+// Identity header
+// ------------------------------------------------------------
+
+function initialsOf(name: string | null): string {
+  if (!name) return 'S';
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0]?.[0] ?? 'S';
+  const last = parts[1]?.[0] ?? '';
+  return (first + last).toUpperCase().slice(0, 2);
+}
+
+function IdentityHeader({ overview }: { overview: StudentOverview }) {
+  const s = overview.student;
+  return (
+    <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-3">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+        {initialsOf(s.name)}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <p className="truncate font-semibold text-foreground">
+            {s.name ?? 'Unnamed student'}
+          </p>
+          <Badge variant="outline" className="shrink-0 capitalize">
+            {s.status}
+          </Badge>
+        </div>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          {overview.academic.courseName ?? 'No course'}
+          {overview.academic.batchName ? ` · ${overview.academic.batchName}` : ''}
+        </p>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          {s.phone ?? (s.email ?? '')}
+          {s.admissionDate
+            ? ` · Admitted ${formatAdmissionDate(s.admissionDate)}`
+            : ''}
+        </p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <PaymentStatusBadge paymentStatus={overview.fees.paymentStatus} />
+          <span className="text-[11px] text-muted-foreground">
+            {overview.fees.paymentCount}{' '}
+            {overview.fees.paymentCount === 1 ? 'payment' : 'payments'}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------
+// KPI metric row
+// ------------------------------------------------------------
+
+function MetricRow({
+  overview,
+  currency,
+}: {
+  overview: StudentOverview;
+  currency: string;
+}) {
+  const a = overview.attendance;
+  const f = overview.fees;
+  const e = overview.exams;
+
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      <MetricCard
+        icon={<CalendarDays className="size-3.5 text-sky-500" />}
+        title="Attendance"
+        context={
+          a.percentage === null
+            ? 'No attendance yet'
+            : a.percentage < 75
+              ? 'Below 75%'
+              : 'On track'
+        }
+      >
+        <p className="text-xl font-semibold leading-none">
+          {a.percentage === null ? '—' : `${a.percentage}%`}
+        </p>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {a.present}P · {a.absent}A · {a.late}L
+        </p>
+      </MetricCard>
+
+      <MetricCard
+        icon={<IndianRupee className="size-3.5 text-emerald-500" />}
+        title="Fees"
+        context={f.outstanding > 0 ? 'Outstanding' : 'Settled'}
+      >
+        <p
+          className={`text-xl font-semibold leading-none ${
+            f.outstanding > 0
+              ? 'text-amber-600 dark:text-amber-400'
+              : 'text-foreground'
+          }`}
+        >
+          {formatCurrency(f.outstanding, currency)}
+        </p>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {formatCurrency(f.totalPaid, currency)} paid
+        </p>
+      </MetricCard>
+
+      <MetricCard
+        icon={<GraduationCap className="size-3.5 text-violet-500" />}
+        title="Exams"
+        context={
+          e.examsTaken === 0
+            ? 'No exams yet'
+            : e.averagePercentage === null
+              ? 'No scores'
+              : 'Average'
+        }
+      >
+        <p className="text-xl font-semibold leading-none">
+          {e.averagePercentage === null ? '—' : `${e.averagePercentage}%`}
+        </p>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {e.examsTaken} taken
+        </p>
+      </MetricCard>
+    </div>
+  );
+}
+
+function MetricCard({
+  icon,
+  title,
+  context,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  context: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-2.5">
+      <div className="mb-1.5 flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+        {icon}
+        <span className="truncate">{title}</span>
+      </div>
+      {children}
+      <p className="mt-1.5 truncate text-[11px] text-muted-foreground">{context}</p>
+    </div>
+  );
+}
+// ------------------------------------------------------------
+// Attention panel
+// ------------------------------------------------------------
+
+function AttentionPanel({ items }: { items: StudentOverview['attention'] }) {
+  return (
+    <section className="rounded-xl border border-border bg-card p-3">
+      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+        <TriangleAlert className="size-3.5" />
+        Needs attention
+      </h3>
+      <ul className="space-y-1.5">
+        {items.map((item) => (
+          <li
+            key={item.kind}
+            className="flex items-start gap-2 rounded-lg border border-border px-2.5 py-2"
+          >
+            <span
+              className={`mt-1 size-1.5 shrink-0 rounded-full ${
+                item.severity === 'high'
+                  ? 'bg-red-500'
+                  : item.severity === 'medium'
+                    ? 'bg-amber-500'
+                    : 'bg-sky-500'
+              }`}
+            />
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-foreground">{item.title}</p>
+              <p className="text-xs text-muted-foreground">{item.description}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// ------------------------------------------------------------
+// Activity timeline
+// ------------------------------------------------------------
+
+function ActivityTimeline({
+  items,
+}: {
+  items: StudentActivityItem[];
+  currency: string;
+}) {
+  return (
+    <section className="rounded-xl border border-border bg-card p-3">
+      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+        <CalendarDays className="size-3.5" />
+        Recent activity
+      </h3>
+      {items.length === 0 ? (
+        <p className="text-xs text-muted-foreground">No recent activity.</p>
+      ) : (
+        <ol className="space-y-2">
+          {items.map((item) => (
+            <ActivityRow key={item.id} item={item} />
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+const ACTIVITY_DOT: Record<StudentActivityItem['type'], string> = {
+  admission: 'bg-emerald-500',
+  attendance: 'bg-sky-500',
+  payment: 'bg-emerald-500',
+  exam: 'bg-violet-500',
+};
+
+function ActivityRow({ item }: { item: StudentActivityItem }) {
+  return (
+    <li className="relative pl-4">
+      <span className="absolute left-0 top-1.5 h-full w-px bg-border" aria-hidden />
+      <span
+        className={`absolute left-0 top-1.5 size-2 -translate-x-1/2 rounded-full ${ACTIVITY_DOT[item.type]}`}
+        aria-hidden
+      />
+      <div className="flex items-start justify-between gap-2">
+<div className="min-w-0">
+          <p className="text-sm font-medium text-foreground">{item.title}</p>
+          {item.description ? (
+            <p className="truncate text-xs text-muted-foreground">
+              {item.description}
+            </p>
+          ) : null}
+        </div>
+        <time className="shrink-0 text-[11px] text-muted-foreground">
+          {shortDate(item.occurredAt)}
+        </time>
+      </div>
+    </li>
+  );
+}
+
+function shortDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+// ------------------------------------------------------------
+// Academic context
+// ------------------------------------------------------------
+
+function AcademicContext({
+  overview,
+  currency,
+}: {
+  overview: StudentOverview;
+  currency: string;
+}) {
+  const a = overview.academic;
+  const f = overview.fees;
+  const e = overview.exams;
+  return (
+    <section className="rounded-xl border border-border bg-card p-3">
+      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+        <GraduationCap className="size-3.5" />
+        Academic summary
+      </h3>
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
+        <SummaryItem label="Exam" value={a.examName} />
+        <SummaryItem label="Course" value={a.courseName} />
+        <SummaryItem label="Batch" value={a.batchName} />
+        <SummaryItem label="Counsellor" value={a.counsellorName} />
+        <SummaryItem label="Total fee" value={formatCurrency(f.totalFee, currency)} />
+        <SummaryItem
+          label="Best exam"
+          value={e.best ? `${e.best.percentage}% · ${e.best.examName}` : null}
+        />
+      </dl>
+    </section>
+  );
+}
+
+function SummaryItem({
+  label,
+  value,
+}: {
+  label: string;
+  value?: string | null;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[11px] uppercase tracking-wider text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="mt-0.5 truncate text-sm text-foreground">
+        {value ?? '—'}
+      </dd>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------
+// Quick actions
+// ------------------------------------------------------------
+
+function QuickActions({
+  canEdit,
+  onOpenAttendance,
+  onOpenFees,
+  onOpenExamHistory,
+}: {
+  canEdit: boolean;
+  onOpenAttendance: () => void;
+  onOpenFees: () => void;
+  onOpenExamHistory: () => void;
+}) {
+  return (
+    <section className="grid grid-cols-1 gap-2 border-t border-border/50 pt-3">
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Quick actions
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={onOpenAttendance}>
+          <CalendarDays className="mr-1.5 size-4" />
+          Attendance
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={onOpenFees}>
+          <IndianRupee className="mr-1.5 size-4" />
+          Payments
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="col-span-2"
+          onClick={onOpenExamHistory}
+        >
+          <GraduationCap className="mr-1.5 size-4" />
+          Exam history
+        </Button>
+      </div>
+      {!canEdit ? (
+        <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+          Your role is read-only — some actions are hidden.
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+// ------------------------------------------------------------
+// Loading skeleton
+// ------------------------------------------------------------
+
+function SkeletonLine({ className = '' }: { className?: string }) {
+  return <div className={`h-3 animate-pulse rounded-full bg-muted ${className}`} />;
+}
+
+function OverviewSkeleton() {
+  return (
+    <div className="flex flex-col gap-3" aria-busy="true">
+      <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-3">
+        <div className="size-10 animate-pulse rounded-full bg-muted" />
+        <div className="flex-1 space-y-2">
+          <SkeletonLine className="w-2/3" />
+          <SkeletonLine className="w-1/2" />
+          <SkeletonLine className="w-1/3" />
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="rounded-xl border border-border bg-card p-2.5">
+            <SkeletonLine className="w-3/4" />
+            <SkeletonLine className="mt-2 w-1/2" />
+            <SkeletonLine className="mt-2 w-2/3" />
+          </div>
+        ))}
+      </div>
+      <div className="rounded-xl border border-border bg-card p-3">
+        <SkeletonLine className="w-1/3" />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="mt-3 space-y-1.5">
+            <SkeletonLine className="w-2/3" />
+            <SkeletonLine className="w-1/2" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

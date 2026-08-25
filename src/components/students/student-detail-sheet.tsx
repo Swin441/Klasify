@@ -53,6 +53,8 @@ import { RecordPaymentSheet } from '@/components/admissions/record-payment-sheet
 import { StudentProfileSheet } from '@/components/admissions/student-profile-sheet';
 import { StudentFeesDrawer } from '@/components/fees/student-fees-drawer';
 import { StudentExamHistoryDrawer } from '@/components/exams/student-exam-history-drawer';
+import { Student360Overview } from '@/components/students/student-360-overview';
+import { StudentAttendanceHistoryDrawer } from '@/components/attendance/student-attendance-history-drawer';
 
 interface StudentDetailSheetProps {
   open: boolean;
@@ -124,6 +126,11 @@ export function StudentDetailSheet({
   const [feesOpen, setFeesOpen] = useState(false);
   // Phase 7: student exam history drawer.
   const [examHistoryOpen, setExamHistoryOpen] = useState(false);
+  // Phase 8: attendance history drawer (quick action from the Overview).
+  const [attendanceOpen, setAttendanceOpen] = useState(false);
+  // Phase 8: toggle between the 360° overview (default) and the
+  // legacy sectioned details (A–D), preserving all existing sections.
+  const [view, setView] = useState<'overview' | 'details'>('overview');
 
   const loadStudent = useCallback(async () => {
     if (!admissionId) return;
@@ -156,6 +163,8 @@ export function StudentDetailSheet({
       setProfileOpen(false);
       setFeesOpen(false);
       setExamHistoryOpen(false);
+      setAttendanceOpen(false);
+      setView('overview');
       return;
     }
     void loadStudent();
@@ -197,7 +206,53 @@ export function StudentDetailSheet({
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4">
-          {loading ? (
+          {/* Phase 8: segmented view toggle — 360° overview (default) vs
+              the existing sectioned details. */}
+          <div
+            role="tablist"
+            aria-label="Student views"
+            className="grid shrink-0 grid-cols-2 gap-1 rounded-lg bg-muted p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'overview'}
+              onClick={() => setView('overview')}
+              className={`rounded-md px-2 py-1.5 text-sm font-medium transition-colors ${
+                view === 'overview'
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Overview
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'details'}
+              onClick={() => setView('details')}
+              className={`rounded-md px-2 py-1.5 text-sm font-medium transition-colors ${
+                view === 'details'
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Details
+            </button>
+          </div>
+
+          {view === 'overview' ? (
+            <Student360Overview
+              admissionId={admissionId}
+              canEdit={canEdit}
+              defaultCurrency={defaultCurrency}
+              onOpenAttendance={() => setAttendanceOpen(true)}
+              onOpenFees={() => setFeesOpen(true)}
+              onOpenExamHistory={() => setExamHistoryOpen(true)}
+            />
+          ) : (
+            <>
+            {loading ? (
             <p className="text-sm text-muted-foreground">Loading…</p>
           ) : loadError ? (
             <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center">
@@ -421,6 +476,8 @@ export function StudentDetailSheet({
               ) : null}
             </>
           ) : null}
+            </>
+          )}
         </div>
       </SheetContent>
 
@@ -462,6 +519,17 @@ export function StudentDetailSheet({
             onOpenChange={setExamHistoryOpen}
             admissionId={student.id}
             studentName={student.contact?.name ?? null}
+          />
+          <StudentAttendanceHistoryDrawer
+            open={attendanceOpen}
+            onOpenChange={setAttendanceOpen}
+            student={{
+              admissionId: student.id,
+              displayName: student.contact?.name ?? 'Student',
+              subtitle: student.contact?.phone ?? '',
+              status: 'present',
+            }}
+            batchName={student.batch?.name ?? null}
           />
         </>
       ) : null}

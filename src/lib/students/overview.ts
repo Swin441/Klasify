@@ -1,0 +1,239 @@
+// ============================================================
+// Student 360 overview — server-side aggregation.
+//
+// Builds one strongly-typed `StudentOverview` for a single student
+// (an account-scoped admission) by reusing the authoritative
+// existing services rather than re-implementing their business
+// logic:
+//
+//   - admissions:  getAdmission()          -> identity + academic
+//   - fees:        getStudentFeeSummary() -> authoritative totals
+//   - fees:        listStudentPayments()  -> recent receipts
+//   - attendance:  getStudentHistory()    -> attendance metrics
+//   - exams:       getStudentExamHistory()-> performance metrics
+//
+// All of these are account-scoped and ownership-enforced internally,
+// so this layer never re-derives permissions. It re-combines those
+// results through the pure helpers in ./ui.ts.
+//
+// The result powers GET /api/students/[admissionId]/overview.
+// ============================================================
+
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { isValidUuid } from '../deals/validation'
+import type { AttendanceStatus } from '../attendance/validation'
+import {
+  AdmissionNotFoundError,
+  getAdmission,
+} from '../admissions/service'
+import {
+  getStudentFeeSummary,
+  listStudentPayments,
+  type PaymentRow,
+} from '../fees/service'
+import { getStudentHistory } from '../attendance/service'
+import {
+  getStudentExamHistory,
+  type ExamHistoryRow,
+} from '../exams/service'
+import {
+  buildActivityTimeline,
+  deriveAttention,
+  latestPayment,
+  summarizeAttendance,
+  summarizeExams,
+  type AttentionItem,
+  type StudentActivityItem,
+} from './ui'
+
+// ------------------------------------------------------------
+// Errors
+// ------------------------------------------------------------
+
+export class OverviewValidationError extends Error {
+  readonly status = 400 as const
+  constructor(message: string) {
+    super(message)
+    this.name = 'OverviewValidationError'
+  }
+}
+
+export class OverviewNotFoundError extends Error {
+  readonly status = 404 as const
+  constructor(message = 'Admission not found') {
+    super(message)
+    this.name = 'OverviewNotFoundError'
+  }
+}
+
+// ------------------------------------------------------------
+// Response contract
+// ------------------------------------------------------------
+
+export interface OverviewAttendance {
+  percentage: number | null;
+  total: number;
+  present: number;
+  absent: number;
+  late: number;
+  latest: { status: AttendanceStatus; date: string } | null;
+}
+
+export interface OverviewFee {
+  totalFee: number;
+  totalPaid: number;
+  outstanding: number;
+  paymentStatus: 'pending' | 'partial' | 'paid';
+  paymentCount: number;
+  latestPayment: { amount: number; date: string | null } | null;
+}
+
+export interface OverviewExam {
+  examsTaken: number;
+  averagePercentage: number | null;
+  latest: {
+    examName: string;
+    examDate: string;
+    percentage: number | null;
+    absent: boolean;
+  } | null;
+  best: { examName: string; percentage: number } | null;
+}
+
+export interface StudentOverview {
+  student: {
+    id: string;
+    name: string | null;
+    phone: string | null;
+    email: string | null;
+    status: string;
+    admissionDate: string | null;
+  };
+  academic: {
+    courseName: string | null;
+    batchId: string | null;
+    batchName: string | null;
+    examName: string | null;
+    counsellorName: string | null;
+  };
+  attendance: OverviewAttendance;
+  fees: OverviewFee;
+  exams: OverviewExam;
+  recentActivity: StudentActivityItem[];
+  attention: AttentionItem[];
+}
+// ------------------------------------------------------------
+// Aggregation helpers
+// ------------------------------------------------------------
+
+function bestExam(rows: readonly ExamHistoryRow[]): OverviewExam['best'] {
+  let best: OverviewExam['best'] = null;
+  for (const row of rows) {
+    if (row.absent || row.percentage == null) continue;
+    if (!best || row.percentage > best.percentage) {
+      best = { examName: row.exam_name, percentage: row.percentage };
+    }
+  }
+  return best;
+}
+
+function latestExam(rows: readonly ExamHistoryRow[]): OverviewExam['latest'] {
+  const newest = rows[0];
+  if (!newest) return null;
+  return {
+    examName: newest.exam_name,
+    examDate: newest.exam_date,
+    percentage: newest.percentage,
+    absent: newest.absent,
+  };
+}
+
+/**
+ * Build the single overview object for one student.
+ *
+ * The account derives from the authenticated session (the caller,
+ * never the client). A foreign or unknown admission surfaces as
+ * OverviewNotFoundError (404) — enforced by getAdmission, which never
+ * leaks whether the id exists.
+ */
+export async function getStudentOverview(
+  db: SupabaseClient,
+  accountId: string,
+  admissionId: string,
+): Promise<StudentOverview> {
+  if (!isValidUuid(admissionId)) {
+    throw new OverviewValidationError('admission ID must be a valid UUID')
+  }
+
+  // Ownership boundary — the admission must belong to this account.
+  let admission: Awaited<ReturnType<typeof getAdmission>>
+  try {
+    admission = await getAdmission(db, accountId, admissionId)
+  } catch (error) {
+    if (error instanceof AdmissionNotFoundError) {
+      throw new OverviewNotFoundError()
+    }
+    throw error
+  }
+  const id = admission.id
+
+  // Authoritative sub-domain overviews — all reuse existing services.
+  const feeSummary = await getStudentFeeSummary(db, accountId, id)
+  const payments: readonly PaymentRow[] = await listStudentPayments(db, accountId, id)
+  const attendanceRows = await getStudentHistory(db, accountId, id)
+  const examRows: readonly ExamHistoryRow[] = await getStudentExamHistory(db, accountId, id)
+
+  const attendance = summarizeAttendance(attendanceRows)
+  const exams = summarizeExams(examRows)
+  const feeLatest = latestPayment(payments)
+  const recentActivity = buildActivityTimeline({
+    admissionId: id,
+    createdAt: admission.created_at,
+    courseName: admission.course?.name ?? null,
+    attendance: attendanceRows,
+    payments,
+    exams: examRows,
+  })
+  const attention = deriveAttention({
+    status: admission.status,
+    attendancePercentage: attendance.percentage,
+    attendanceTotal: attendance.total,
+    feeOutstanding: feeSummary.outstanding,
+    examsTaken: exams.examsTaken,
+  })
+
+  return {
+    student: {
+      id,
+      name: admission.contact?.name ?? null,
+      phone: admission.contact?.phone ?? null,
+      email: admission.contact?.email ?? null,
+      status: admission.status,
+      admissionDate: admission.admission_date,
+    },
+    academic: {
+      courseName: admission.course?.name ?? null,
+      batchId: admission.batch?.id ?? null,
+      batchName: admission.batch?.name ?? null,
+      examName: admission.deal?.exam?.name ?? null,
+      counsellorName: admission.counsellor_name ?? null,
+    },
+    attendance,
+    fees: {
+      totalFee: feeSummary.total_fee,
+      totalPaid: feeSummary.total_paid,
+      outstanding: feeSummary.outstanding,
+      paymentStatus: feeSummary.payment_status,
+      paymentCount: feeSummary.payment_count,
+      latestPayment: feeLatest,
+    },
+    exams: {
+      examsTaken: exams.examsTaken,
+      averagePercentage: exams.averagePercentage,
+      latest: latestExam(examRows),
+      best: bestExam(examRows),
+    },
+    recentActivity,
+    attention,
+  }
+}
