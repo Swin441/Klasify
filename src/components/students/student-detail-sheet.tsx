@@ -50,6 +50,7 @@ import {
 import { EditAdmissionSheet } from '@/components/admissions/edit-admission-sheet';
 import { RecordPaymentSheet } from '@/components/admissions/record-payment-sheet';
 import { StudentProfileSheet } from '@/components/admissions/student-profile-sheet';
+import { StudentFeesDrawer } from '@/components/fees/student-fees-drawer';
 
 interface StudentDetailSheetProps {
   open: boolean;
@@ -117,6 +118,8 @@ export function StudentDetailSheet({
   const [editOpen, setEditOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  // Phase 6: full fees & payments ledger (history + recording).
+  const [feesOpen, setFeesOpen] = useState(false);
 
   const loadStudent = useCallback(async () => {
     if (!admissionId) return;
@@ -147,6 +150,7 @@ export function StudentDetailSheet({
       setEditOpen(false);
       setPaymentOpen(false);
       setProfileOpen(false);
+      setFeesOpen(false);
       return;
     }
     void loadStudent();
@@ -309,6 +313,17 @@ export function StudentDetailSheet({
                     {Math.round(paidPct)}% collected
                   </span>
                 </div>
+                {/* Phase 6: full ledger — payment history + recording. */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-2 w-full border-primary/30 text-primary hover:bg-primary/10"
+                  onClick={() => setFeesOpen(true)}
+                >
+                  <IndianRupee className="mr-1.5 size-4" />
+                  Payments &amp; history
+                </Button>
                 {amountPaid > 0 ? (
                   <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-border/60 pt-2">
                     <DetailRow
@@ -419,6 +434,13 @@ export function StudentDetailSheet({
             onSaved={(saved) =>
               handleChanged({ ...student, student_profile: saved })
             }
+          />
+          <StudentFeesDrawer
+            open={feesOpen}
+            onOpenChange={setFeesOpen}
+            admission={student}
+            canEdit={canEdit && !isCancelled}
+            defaultCurrency={defaultCurrency}
           />
         </>
       ) : null}
