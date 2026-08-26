@@ -29,6 +29,7 @@ import {
   CalendarClock,
   GraduationCap,
   IndianRupee,
+  MessageSquare,
   Pencil,
   UserRound,
 } from 'lucide-react';
@@ -55,6 +56,7 @@ import { StudentFeesDrawer } from '@/components/fees/student-fees-drawer';
 import { StudentExamHistoryDrawer } from '@/components/exams/student-exam-history-drawer';
 import { Student360Overview } from '@/components/students/student-360-overview';
 import { StudentAttendanceHistoryDrawer } from '@/components/attendance/student-attendance-history-drawer';
+import { StudentCommunicationsDrawer } from '@/components/students/student-communications-drawer';
 
 interface StudentDetailSheetProps {
   open: boolean;
@@ -128,6 +130,8 @@ export function StudentDetailSheet({
   const [examHistoryOpen, setExamHistoryOpen] = useState(false);
   // Phase 8: attendance history drawer (quick action from the Overview).
   const [attendanceOpen, setAttendanceOpen] = useState(false);
+  // Phase 9: student communication hub (WhatsApp history + send).
+  const [messagesOpen, setMessagesOpen] = useState(false);
   // Phase 8: toggle between the 360° overview (default) and the
   // legacy sectioned details (A–D), preserving all existing sections.
   const [view, setView] = useState<'overview' | 'details'>('overview');
@@ -164,6 +168,7 @@ export function StudentDetailSheet({
       setFeesOpen(false);
       setExamHistoryOpen(false);
       setAttendanceOpen(false);
+      setMessagesOpen(false);
       setView('overview');
       return;
     }
@@ -249,6 +254,7 @@ export function StudentDetailSheet({
               onOpenAttendance={() => setAttendanceOpen(true)}
               onOpenFees={() => setFeesOpen(true)}
               onOpenExamHistory={() => setExamHistoryOpen(true)}
+              onOpenMessages={() => setMessagesOpen(true)}
             />
           ) : (
             <>
@@ -460,6 +466,17 @@ export function StudentDetailSheet({
                           <GraduationCap className="mr-1.5 size-4" />
                           Exam history
                         </Button>
+                        {/* Phase 9: communication hub (history for all
+                            editor roles; viewers use the Overview action). */}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="col-span-2"
+                          onClick={() => setMessagesOpen(true)}
+                        >
+                          <MessageSquare className="mr-1.5 size-4" />
+                          Messages
+                        </Button>
                       </div>
                     </>
                   ) : (
@@ -530,6 +547,12 @@ export function StudentDetailSheet({
               status: 'present',
             }}
             batchName={student.batch?.name ?? null}
+          />
+          <StudentCommunicationsDrawer
+            open={messagesOpen}
+            onOpenChange={setMessagesOpen}
+            admission={student}
+            canEdit={canEdit && !isCancelled}
           />
         </>
       ) : null}

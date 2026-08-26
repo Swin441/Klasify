@@ -16,6 +16,7 @@ import {
   CalendarDays,
   GraduationCap,
   IndianRupee,
+  MessageSquare,
   RotateCcw,
   TriangleAlert,
 } from 'lucide-react';
@@ -36,6 +37,8 @@ export interface Student360OverviewProps {
   onOpenAttendance: () => void;
   onOpenFees: () => void;
   onOpenExamHistory: () => void;
+  /** Phase 9: opens the student communication hub drawer. */
+  onOpenMessages: () => void;
 }
 
 export function Student360Overview({
@@ -45,6 +48,7 @@ export function Student360Overview({
   onOpenAttendance,
   onOpenFees,
   onOpenExamHistory,
+  onOpenMessages,
 }: Student360OverviewProps) {
   const [overview, setOverview] = useState<StudentOverview | null>(null);
   const [loading, setLoading] = useState(false);
@@ -132,6 +136,7 @@ export function Student360Overview({
         onOpenAttendance={onOpenAttendance}
         onOpenFees={onOpenFees}
         onOpenExamHistory={onOpenExamHistory}
+        onOpenMessages={onOpenMessages}
       />
     </div>
   );
@@ -451,11 +456,13 @@ function QuickActions({
   onOpenAttendance,
   onOpenFees,
   onOpenExamHistory,
+  onOpenMessages,
 }: {
   canEdit: boolean;
   onOpenAttendance: () => void;
   onOpenFees: () => void;
   onOpenExamHistory: () => void;
+  onOpenMessages: () => void;
 }) {
   return (
     <section className="grid grid-cols-1 gap-2 border-t border-border/50 pt-3">
@@ -471,15 +478,13 @@ function QuickActions({
           <IndianRupee className="mr-1.5 size-4" />
           Payments
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="col-span-2"
-          onClick={onOpenExamHistory}
-        >
+        <Button type="button" variant="outline" size="sm" onClick={onOpenMessages}>
+          <MessageSquare className="mr-1.5 size-4" />
+          Messages
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={onOpenExamHistory}>
           <GraduationCap className="mr-1.5 size-4" />
-          Exam history
+          Exams
         </Button>
       </div>
       {!canEdit ? (
