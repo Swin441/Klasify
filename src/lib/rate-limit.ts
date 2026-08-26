@@ -173,6 +173,12 @@ export const RATE_LIMITS = {
    *  capping a stampede; excess inbounds simply don't get an auto-reply
    *  (they still land in the inbox for a human). */
   aiAutoReplyAccount: { limit: 30, windowMs: 60_000 },
+  /**
+   * Institute Copilot questions, per user. 20/min is generous for an
+   * owner/staff asking questions in a dashboard session while bounding
+   * spend on the account's own LLM key against accidental loops.
+   */
+  copilot: { limit: 20, windowMs: 60_000 },
 } as const;
 
 /** Test-only helper. Clears the in-memory state so unit tests don't

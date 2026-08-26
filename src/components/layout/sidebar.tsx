@@ -139,6 +139,7 @@ const navItems: NavItem[] = [
   // threshold and WhatsApp template wiring.
   { href: "/automation-settings", label: "Automation", icon: Sparkles },
   { href: "/agents", labelKey: "aiAgents", icon: Bot },
+  { href: "/copilot", label: "AI Copilot", icon: Sparkles, beta: true },
 ];
 
 const bottomNavItems: NavItem[] = [
