@@ -14,6 +14,7 @@ import {
   ClipboardList,
   Crown,
   CalendarClock,
+  Gauge,
   GitBranch,
   LayoutDashboard,
   ListChecks,
@@ -105,6 +106,11 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
+  // Institute Overview (Phase 11) — the coaching operations command
+  // centre, first because it's where an owner starts their day.
+  // Literal label alongside the other coaching ops items until its
+  // message keys land in messages/*.json.
+  { href: "/overview", label: "Overview", icon: Gauge },
   { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
   { href: "/inbox", labelKey: "inbox", icon: MessageSquare },
   { href: "/follow-ups", labelKey: "followUps", icon: CalendarClock },
