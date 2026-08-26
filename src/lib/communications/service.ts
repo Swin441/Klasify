@@ -405,3 +405,32 @@ export async function sendStudentMessage(
     snapshot,
   };
 }
+
+/**
+ * Resolve (and create on miss) the account-scoped WhatsApp conversation
+ * for a student's admission — the EXACT resolution path
+ * `sendStudentMessage` uses, exported for the smart follow-ups
+ * automation engine (Phase 10) so automated sends cannot drift from
+ * staff sends.
+ *
+ * A foreign or unknown admission throws the SAME not-found error as
+ * every other operation here; an admission without a contact is also
+ * not-found (nothing to message).
+ */
+export async function resolveStudentConversation(
+  db: SupabaseClient,
+  accountId: string,
+  userId: string,
+  admissionId: string,
+): Promise<string> {
+  const admission = await getAdmissionContextOrThrow(
+    db,
+    accountId,
+    admissionId,
+  );
+  if (!admission.contact_id) {
+    throw new CommunicationsNotFoundError('Admission not found');
+  }
+  return findOrCreateConversationId(db, accountId, userId, admission.contact_id);
+}
+

@@ -16,12 +16,20 @@ import {
   CalendarDays,
   GraduationCap,
   IndianRupee,
+  ListChecks,
   MessageSquare,
   RotateCcw,
   TriangleAlert,
 } from 'lucide-react';
+import Link from 'next/link';
 import type { StudentOverview } from '@/lib/students/overview';
 import type { StudentActivityItem } from '@/lib/students/ui';
+import type { FollowUpQueueEntry } from '@/lib/smart-followups/service';
+import {
+  followUpStatusBadgeClass,
+  followUpStatusLabel,
+  triggerLabel,
+} from '@/lib/smart-followups/ui';
 import { formatCurrency } from '@/lib/currency';
 import { formatAdmissionDate } from '@/lib/admissions/ui';
 import { Button } from '@/components/ui/button';
@@ -129,6 +137,9 @@ export function Student360Overview({
       {overview.attention.length > 0 ? (
         <AttentionPanel items={overview.attention} />
       ) : null}
+      {/* Phase 10: compact automation follow-up summary — read-only
+          feed; creation/evaluation happens on write paths only. */}
+      <FollowUpsPanel admissionId={admissionId} />
       <ActivityTimeline items={overview.recentActivity} currency={defaultCurrency} />
       <AcademicContext overview={overview} currency={defaultCurrency} />
       <QuickActions
@@ -139,6 +150,81 @@ export function Student360Overview({
         onOpenMessages={onOpenMessages}
       />
     </div>
+  );
+}
+
+// ------------------------------------------------------------
+// Smart follow-ups (Phase 10) — compact operational summary
+// ------------------------------------------------------------
+
+/**
+ * Latest few follow-ups for this student (any status) with a link to
+ * the full queue. Deliberately quiet: a failed or empty fetch renders
+ * nothing rather than competing with the command-center metrics —
+ * this is a summary, not a second task manager.
+ */
+function FollowUpsPanel({ admissionId }: { admissionId: string | null }) {
+  const [entries, setEntries] = useState<FollowUpQueueEntry[]>([]);
+  const requestRef = useRef(0);
+
+  useEffect(() => {
+    setEntries([]);
+    if (!admissionId) return;
+    const requestId = ++requestRef.current;
+    (async () => {
+      try {
+        const resp = await fetch(
+          `/api/students/${encodeURIComponent(admissionId)}/follow-up-queue`,
+        );
+        const body = (await resp.json().catch(() => null)) as
+          | { followUps?: FollowUpQueueEntry[] }
+          | null;
+        if (requestRef.current !== requestId || !resp.ok) return;
+        setEntries((body?.followUps ?? []).slice(0, 4));
+      } catch {
+        if (requestRef.current === requestId) setEntries([]);
+      }
+    })();
+  }, [admissionId]);
+
+  if (entries.length === 0) return null;
+
+  return (
+    <section className="rounded-lg border border-border bg-card p-4">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+          <ListChecks className="size-4 text-primary" />
+          Follow-ups
+        </h3>
+        <Link
+          href="/follow-up-queue"
+          className="text-xs font-medium text-primary hover:underline"
+        >
+          View all
+        </Link>
+      </div>
+      <ul className="flex flex-col gap-1.5">
+        {entries.map((entry) => (
+          <li key={entry.id} className="flex items-center justify-between gap-2">
+            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+              {entry.title || triggerLabel(entry.trigger_type)}
+            </span>
+            <span className="shrink-0 text-[11px] text-muted-foreground">
+              {new Intl.DateTimeFormat('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                dateStyle: 'medium',
+              }).format(new Date(entry.created_at))}
+            </span>
+            <Badge
+              variant="outline"
+              className={`shrink-0 ${followUpStatusBadgeClass(entry.status)}`}
+            >
+              {followUpStatusLabel(entry.status)}
+            </Badge>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 // ------------------------------------------------------------

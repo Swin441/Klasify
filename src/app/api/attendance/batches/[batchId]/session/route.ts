@@ -5,6 +5,8 @@ import {
   AttendanceValidationError,
   saveAttendance,
 } from '@/lib/attendance/service'
+// Phase 10: automation evaluation runs AFTER the authoritative save.
+import { evaluateAttendanceSaved } from '@/lib/smart-followups/triggers'
 
 interface RouteContext {
   params: Promise<{ batchId: string }>
@@ -34,7 +36,7 @@ export async function POST(
   { params }: RouteContext,
 ) {
   try {
-    const { supabase, accountId } = await requireRole('agent')
+    const { supabase, accountId, userId } = await requireRole('agent')
     const { batchId } = await params
     const body = (await request.json().catch(() => null)) as RequestBody | null
 
@@ -49,6 +51,19 @@ export async function POST(
       body.date,
       body.records,
     )
+
+    // Smart follow-ups (Phase 10): evaluate ONLY after the save
+    // succeeded. Failures are logged and never break the response.
+    try {
+      await evaluateAttendanceSaved(supabase, accountId, userId, {
+        sessionId: result.sessionId,
+        date: body.date,
+        records: body.records ?? [],
+      })
+    } catch (automationError) {
+      console.error('[automations] attendance evaluation failed:', automationError)
+    }
+
     return NextResponse.json({ sessionId: result.sessionId })
   } catch (error) {
     return handleError(error)

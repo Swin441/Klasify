@@ -16,11 +16,13 @@ import {
   CalendarClock,
   GitBranch,
   LayoutDashboard,
+  ListChecks,
   LogOut,
   MessageSquare,
   Radio,
   Settings,
   Shield,
+  Sparkles,
   User,
   UserRound,
   UserCog,
@@ -123,6 +125,13 @@ const navItems: NavItem[] = [
   // Exam & results operations (Phase 7) — literal label until its
   // message keys land in messages/*.json alongside the feature.
   { href: "/exams", label: "Exams", icon: ClipboardList },
+  // Smart follow-up queue (Phase 10) — automation-created operational
+  // work per student. Literal label alongside the other coaching ops
+  // items (distinct from the legacy CRM /follow-ups counsellor queue).
+  { href: "/follow-up-queue", label: "Smart Follow-ups", icon: ListChecks },
+  // Automation settings (Phase 10) — rule toggles, low-attendance
+  // threshold and WhatsApp template wiring.
+  { href: "/automation-settings", label: "Automation", icon: Sparkles },
   { href: "/agents", labelKey: "aiAgents", icon: Bot },
 ];
 

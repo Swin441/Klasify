@@ -7,6 +7,8 @@ import {
   saveExamResults,
   type SaveExamResultsInput,
 } from '@/lib/exams/service'
+// Phase 10: automation evaluation runs AFTER the authoritative save.
+import { evaluateExamResultsSaved } from '@/lib/smart-followups/triggers'
 
 interface RouteContext {
   params: Promise<{ id: string }>
@@ -59,6 +61,21 @@ export async function PUT(
       id,
       body as SaveExamResultsInput,
     )
+
+    // Smart follow-ups (Phase 10): evaluate ONLY after results were
+    // saved. Failures are logged and never break the response.
+    try {
+      await evaluateExamResultsSaved(supabase, accountId, userId, {
+        examEventId: id,
+        results: saved.results.map((row) => ({
+          admissionId: row.admission_id,
+          absent: row.absent,
+        })),
+      });
+    } catch (automationError) {
+      console.error('[automations] exam result evaluation failed:', automationError)
+    }
+
     return NextResponse.json(saved)
   } catch (error) {
     return handleError(error)

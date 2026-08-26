@@ -6,6 +6,8 @@ import {
   listAdmissions,
   type AdmissionCreateInput,
 } from '@/lib/admissions/service'
+// Phase 10: automation evaluation runs AFTER the authoritative creation.
+import { evaluateAdmissionCreated } from '@/lib/smart-followups/triggers'
 
 export async function GET(request: Request) {
   try {
@@ -42,6 +44,16 @@ export async function POST(request: Request) {
       userId,
       body as AdmissionCreateInput,
     )
+
+    // Smart follow-ups (Phase 10): welcome automation evaluates ONLY
+    // after the admission was created. Logged failures never break the
+    // response.
+    try {
+      await evaluateAdmissionCreated(supabase, accountId, userId, admission.id)
+    } catch (automationError) {
+      console.error('[automations] admission evaluation failed:', automationError)
+    }
+
     return NextResponse.json({ admission }, { status: 201 })
   } catch (error) {
     if (error instanceof AdmissionValidationError) {

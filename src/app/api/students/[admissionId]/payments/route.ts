@@ -8,6 +8,8 @@ import {
   recordPayment,
   type RecordPaymentInput,
 } from '@/lib/fees/service'
+// Phase 10: automation evaluation runs AFTER the authoritative write.
+import { evaluateFeeStateChanged } from '@/lib/smart-followups/triggers'
 
 interface RouteContext {
   params: Promise<{ admissionId: string }>
@@ -64,7 +66,7 @@ export async function POST(
   { params }: RouteContext,
 ) {
   try {
-    const { supabase, accountId } = await requireRole('agent')
+    const { supabase, accountId, userId } = await requireRole('agent')
     const { admissionId } = await params
 
     const body = await request.json().catch(() => null)
@@ -81,6 +83,16 @@ export async function POST(
       admissionId,
       body as RecordPaymentInput,
     )
+
+    // Smart follow-ups (Phase 10): evaluate the outstanding state ONLY
+    // after the payment succeeded — never on GET/read operations.
+    // Failures are logged and never break the response.
+    try {
+      await evaluateFeeStateChanged(supabase, accountId, userId, admissionId)
+    } catch (automationError) {
+      console.error('[automations] fee evaluation failed:', automationError)
+    }
+
     return NextResponse.json(result, { status: 201 })
   } catch (error) {
     return handleError(error)
