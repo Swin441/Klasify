@@ -43,6 +43,7 @@ const EMPTY_FORM = {
   subject: '',
   topic: '',
   instructor: '',
+  location: '',
   notes: '',
 };
 
@@ -72,6 +73,7 @@ export function CreateClassSheet({
             subject: editClass.subject ?? '',
             topic: editClass.topic ?? '',
             instructor: editClass.instructor ?? '',
+            location: editClass.location ?? '',
             notes: editClass.notes ?? '',
           }
         : EMPTY_FORM,
@@ -107,6 +109,7 @@ export function CreateClassSheet({
         subject: form.subject.trim(),
         topic: form.topic.trim(),
         instructor: form.instructor.trim(),
+        location: form.location.trim(),
         notes: form.notes.trim(),
       };
       const resp = editClass
@@ -236,7 +239,7 @@ export function CreateClassSheet({
           </div>
 
           <div className="grid gap-1.5">
-            <Label htmlFor="class-instructor">Instructor</Label>
+            <Label htmlFor="class-instructor">Teacher</Label>
             <Input
               id="class-instructor"
               placeholder="Who is teaching"
@@ -244,6 +247,18 @@ export function CreateClassSheet({
               value={form.instructor}
               disabled={saving}
               onChange={(event) => set('instructor')(event.target.value)}
+            />
+          </div>
+
+          <div className="grid gap-1.5">
+            <Label htmlFor="class-location">Room / location</Label>
+            <Input
+              id="class-location"
+              placeholder="e.g. Room 2 · Online"
+              maxLength={200}
+              value={form.location}
+              disabled={saving}
+              onChange={(event) => set('location')(event.target.value)}
             />
           </div>
 

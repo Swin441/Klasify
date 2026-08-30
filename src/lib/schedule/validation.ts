@@ -217,6 +217,7 @@ export interface ScheduleClassInput {
   subject?: unknown
   topic?: unknown
   instructor?: unknown
+  location?: unknown
   notes?: unknown
   status?: unknown
 }
@@ -251,6 +252,8 @@ export function validateScheduleClassInput(input: unknown): string | null {
     SCHEDULE_TEXT_MAX,
   )
   if (instructorErr) return instructorErr
+  const locationErr = validateScheduleText(i.location, 'location', SCHEDULE_TEXT_MAX)
+  if (locationErr) return locationErr
   const notesErr = validateScheduleText(i.notes, 'notes', NOTES_MAX)
   if (notesErr) return notesErr
 
@@ -278,6 +281,7 @@ export interface RecurringScheduleInput {
   subject?: unknown
   topic?: unknown
   instructor?: unknown
+  location?: unknown
 }
 
 export function validateWeekday(value: unknown): string | null {
@@ -365,6 +369,8 @@ export function validateRecurringInput(input: unknown): string | null {
     SCHEDULE_TEXT_MAX,
   )
   if (instructorErr) return instructorErr
+  const locationErr = validateScheduleText(i.location, 'location', SCHEDULE_TEXT_MAX)
+  if (locationErr) return locationErr
 
   return null
 }

@@ -12,19 +12,22 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
+  BookOpen,
   CalendarDays,
   ClipboardCheck,
   Clock,
+  Layers,
   Loader2,
+  MapPin,
   NotebookText,
   Pencil,
-  RotateCcw,
   TriangleAlert,
   UserRound,
   X,
 } from 'lucide-react';
 import type { ScheduledClassRow } from '@/lib/schedule/types';
 import {
+  dayHeading,
   durationLabel,
   formatTime,
   scheduleStatusBadgeClass,
@@ -157,9 +160,10 @@ export function ClassDetailSheet({
     }
   }
 
-  const canTakeAttendance =
-    cls.status !== 'cancelled' &&
-    !(cls.status === 'completed' && !cls.attendance_session_id);
+  // Attendance is available for any non-cancelled class: a scheduled
+  // class starts its register, a completed one resumes/backfills it.
+  // The session link itself is idempotent server-side.
+  const canTakeAttendance = cls.status !== 'cancelled';
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -178,7 +182,103 @@ export function ClassDetailSheet({
           </SheetTitle>
         </SheetHeader>
 
-        {/* DETAIL_BODY_MARKER */}
+        {/* Fields */}
+        <div className="flex flex-1 flex-col gap-3">
+          <div className="grid gap-3">
+            <Field
+              icon={CalendarDays}
+              label="Date"
+              value={`${dayHeading(cls.class_date)} · ${shortDateLabel(cls.class_date)}`}
+            />
+            <Field
+              icon={Clock}
+              label="Time"
+              value={`${formatTime(cls.start_time)} – ${formatTime(cls.end_time)}${
+                durationLabel(cls.start_time, cls.end_time)
+                  ? ` · ${durationLabel(cls.start_time, cls.end_time)}`
+                  : ''
+              }`}
+            />
+            <Field
+              icon={Layers}
+              label="Batch"
+              value={
+                cls.batch
+                  ? `${cls.batch.name}${
+                      cls.batch.course?.name ? ` · ${cls.batch.course.name}` : ''
+                    }`
+                  : null
+              }
+            />
+            <Field icon={UserRound} label="Teacher" value={cls.instructor} />
+            <Field
+              icon={BookOpen}
+              label="Subject / topic"
+              value={[cls.subject, cls.topic].filter(Boolean).join(' · ') || null}
+            />
+            <Field icon={MapPin} label="Room / location" value={cls.location} />
+            <Field icon={NotebookText} label="Notes" value={cls.notes} />
+          </div>
+
+          {actionError ? (
+            <p className="flex items-start gap-1.5 rounded-lg border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs text-red-600 dark:text-red-400">
+              <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+              {actionError}
+            </p>
+          ) : null}
+
+          {canEdit ? (
+            <div className="mt-auto flex flex-col gap-2">
+              <Button
+                type="button"
+                onClick={() => void handleAttendance()}
+                disabled={!canTakeAttendance || startingAttendance}
+              >
+                {startingAttendance ? (
+                  <Loader2 className="mr-1.5 size-4 animate-spin" />
+                ) : (
+                  <ClipboardCheck className="mr-1.5 size-4" />
+                )}
+                {cls.attendance_session_id ? 'Open attendance' : 'Mark Attendance'}
+              </Button>
+              {cls.status === 'cancelled' ? (
+                <p className="text-center text-xs text-muted-foreground">
+                  Cancelled classes cannot take attendance.
+                </p>
+              ) : null}
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onEdit(cls)}
+                  disabled={cancelling || startingAttendance}
+                >
+                  <Pencil className="mr-1.5 size-4" />
+                  Edit
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void handleCancel()}
+                  disabled={
+                    cancelling || startingAttendance || cls.status === 'cancelled'
+                  }
+                >
+                  {cancelling ? (
+                    <Loader2 className="mr-1.5 size-4 animate-spin" />
+                  ) : (
+                    <X className="mr-1.5 size-4" />
+                  )}
+                  Cancel class
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <p className="mt-auto rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+              Your role is read-only — actions are hidden.
+            </p>
+          )}
+        </div>
       </SheetContent>
     </Sheet>
   );

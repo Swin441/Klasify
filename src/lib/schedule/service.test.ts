@@ -34,7 +34,7 @@ function makeDb(tables: Record<string, QueryResult | QueryResult[]>): SupabaseCl
     return queue.length > 0 ? (queue.shift() as QueryResult) : ok(null)
   }
 
-  function builder(table: string): Record<string, any> {
+  function builder(table: string) {
     const b = {
       from: (t: string) => builder(t),
       select: () => builder(table),
@@ -73,6 +73,7 @@ const CLASS_ROW = {
   subject: 'Mathematics',
   topic: null,
   instructor: null,
+  location: null,
   notes: null,
   status: 'scheduled',
   attendance_session_id: null,
@@ -98,6 +99,19 @@ describe('createScheduledClass', () => {
     expect(result.status).toBe('scheduled')
   })
 
+  it('creates a class with optional metadata incl. location', async () => {
+    const db = makeDb({
+      batches: ok({ id: BATCH_ID }),
+      scheduled_classes: ok({ ...CLASS_ROW, location: 'Room 2' }),
+    })
+    const result = await createScheduledClass(db, ACCOUNT_ID, USER_ID, {
+      ...validInput,
+      location: '  Room 2  ',
+    })
+    expect(result.id).toBe(CLASS_ID)
+    expect(result.location).toBe('Room 2')
+  })
+
   it('throws ScheduleValidationError for a foreign batch', async () => {
     const db = makeDb({ batches: ok(null) })
     await expect(
@@ -117,7 +131,8 @@ describe('createRecurringSchedule', () => {
   it('creates recurring classes for selected weekdays', async () => {
     const db = makeDb({
       batches: ok({ id: BATCH_ID }),
-      scheduled_classes: ok(null),
+      // First read = existing-occurrence check; second = insert result.
+      scheduled_classes: [ok(null), ok(null)],
     })
     const result = await createRecurringSchedule(db, ACCOUNT_ID, USER_ID, {
       batch_id: BATCH_ID,
@@ -129,6 +144,52 @@ describe('createRecurringSchedule', () => {
     })
     // Sep 2026: 1st is Tue. M/W/F between 1st and 14th.
     expect(result.created).toBeGreaterThan(0)
+  })
+
+  it('skips occurrences that already exist (idempotent re-run)', async () => {
+    // M/W/F between 2026-09-01 and 2026-09-14: 2, 4, 7, 9, 11, 14.
+    const db = makeDb({
+      batches: ok({ id: BATCH_ID }),
+      scheduled_classes: [
+        ok([{ class_date: '2026-09-02' }, { class_date: '2026-09-04' }]),
+        ok(null),
+      ],
+    })
+    const result = await createRecurringSchedule(db, ACCOUNT_ID, USER_ID, {
+      batch_id: BATCH_ID,
+      start_date: '2026-09-01',
+      end_date: '2026-09-14',
+      weekdays: ['monday', 'wednesday', 'friday'],
+      start_time: '17:00',
+      end_time: '18:00',
+    })
+    expect(result.created).toBe(4)
+  })
+
+  it('reports created 0 when every occurrence already exists', async () => {
+    const db = makeDb({
+      batches: ok({ id: BATCH_ID }),
+      // Only the existing-occurrence read is consumed; no insert happens.
+      scheduled_classes: [
+        ok([
+          { class_date: '2026-09-02' },
+          { class_date: '2026-09-04' },
+          { class_date: '2026-09-07' },
+          { class_date: '2026-09-09' },
+          { class_date: '2026-09-11' },
+          { class_date: '2026-09-14' },
+        ]),
+      ],
+    })
+    const result = await createRecurringSchedule(db, ACCOUNT_ID, USER_ID, {
+      batch_id: BATCH_ID,
+      start_date: '2026-09-01',
+      end_date: '2026-09-14',
+      weekdays: ['monday', 'wednesday', 'friday'],
+      start_time: '17:00',
+      end_time: '18:00',
+    })
+    expect(result.created).toBe(0)
   })
 
   it('surfaces a cap-exceeded recurring schedule as a validation error', async () => {
@@ -205,6 +266,36 @@ describe('updateScheduledClass', () => {
     })
     await expect(
       updateScheduledClass(db, ACCOUNT_ID, CLASS_ID, { status: 'completed' }),
+    ).rejects.toThrow(ScheduleValidationError)
+  })
+
+  it('moves a class to another batch in the account', async () => {
+    const NEW_BATCH = '55555555-5555-4555-8555-555555555555'
+    const db = makeDb({
+      scheduled_classes: [ok(CLASS_ROW), ok({ ...CLASS_ROW, batch_id: NEW_BATCH })],
+      batches: ok({ id: NEW_BATCH }),
+    })
+    const row = await updateScheduledClass(db, ACCOUNT_ID, CLASS_ID, {
+      batch_id: NEW_BATCH,
+    })
+    expect(row.batch_id).toBe(NEW_BATCH)
+  })
+
+  it('rejects a move to a foreign batch', async () => {
+    const NEW_BATCH = '55555555-5555-4555-8555-555555555555'
+    const db = makeDb({
+      scheduled_classes: ok(CLASS_ROW),
+      batches: ok(null),
+    })
+    await expect(
+      updateScheduledClass(db, ACCOUNT_ID, CLASS_ID, { batch_id: NEW_BATCH }),
+    ).rejects.toThrow(ScheduleValidationError)
+  })
+
+  it('rejects an invalid batch id on update', async () => {
+    const db = makeDb({ scheduled_classes: ok(CLASS_ROW) })
+    await expect(
+      updateScheduledClass(db, ACCOUNT_ID, CLASS_ID, { batch_id: 'not-a-uuid' }),
     ).rejects.toThrow(ScheduleValidationError)
   })
 })

@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import type { RecurringScheduleInput, Weekday } from '@/lib/schedule/types';
 import {
   countRecurringOccurrences,
+  validateRecurringCap,
   validateTimeRange,
 } from '@/lib/schedule/validation';
 import { formatTime, weekdayShortLabel } from '@/lib/schedule/ui';
@@ -51,7 +52,11 @@ const EMPTY_FORM = {
   subject: '',
   topic: '',
   instructor: '',
+  location: '',
 };
+
+const SELECT_CLASS =
+  'h-9 rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60';
 
 export function CreateRecurringSheet({
   open,
@@ -103,6 +108,8 @@ export function CreateRecurringSheet({
       days: weekdays.map(weekdayShortLabel).join(', '),
       range: `${form.startDate} to ${form.endDate}`,
       time: `${formatTime(form.startTime)} – ${formatTime(form.endTime)}`,
+      // Mirrors the server cap so a doomed request is never sent.
+      capError: validateRecurringCap(count),
     };
   }, [form.startDate, form.endDate, form.startTime, form.endTime, weekdays]);
 
@@ -127,6 +134,15 @@ export function CreateRecurringSheet({
       setFormError(clientError);
       return;
     }
+    // Mirror the server's hard cap before sending - same pure counter,
+    // so a doomed request never leaves the client.
+    const capErr = validateRecurringCap(
+      countRecurringOccurrences(form.startDate, form.endDate, weekdays),
+    );
+    if (capErr) {
+      setFormError(capErr);
+      return;
+    }
     setSaving(true);
     setFormError(null);
     try {
@@ -141,6 +157,7 @@ export function CreateRecurringSheet({
         subject: form.subject.trim() || undefined,
         topic: form.topic.trim() || undefined,
         instructor: form.instructor.trim() || undefined,
+        location: form.location.trim() || undefined,
       };
       const resp = await fetch('/api/schedule/recurring', {
         method: 'POST',
@@ -171,7 +188,197 @@ export function CreateRecurringSheet({
         <SheetHeader>
           <SheetTitle>Create recurring schedule</SheetTitle>
         </SheetHeader>
-        {/* RECUR_BODY_MARKER */}
+        {/* Form */}
+        <div className="flex flex-1 flex-col gap-3">
+          <div className="grid gap-1.5">
+            <Label htmlFor="recur-batch">Batch *</Label>
+            <select
+              id="recur-batch"
+              className={SELECT_CLASS}
+              value={form.batchId}
+              disabled={saving || batches.length === 0}
+              onChange={(event) => set('batchId')(event.target.value)}
+            >
+              {batches.length === 0 ? <option value="">No batches yet</option> : null}
+              {!form.batchId && batches.length > 0 ? (
+                <option value="">Select a batch</option>
+              ) : null}
+              {batches.map((batch) => (
+                <option key={batch.id} value={batch.id}>
+                  {batch.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid gap-1.5">
+            <Label>Repeat on *</Label>
+            <div className="grid grid-cols-7 gap-1">
+              {ALL_WEEKDAYS.map((day) => (
+                <button
+                  key={day}
+                  type="button"
+                  aria-pressed={weekdays.includes(day)}
+                  disabled={saving}
+                  onClick={() => toggleWeekday(day)}
+                  className={cn(
+                    'rounded-md border px-1 py-1.5 text-[11px] font-medium transition-colors',
+                    weekdays.includes(day)
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {weekdayShortLabel(day)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="recur-start-date">From *</Label>
+              <Input
+                id="recur-start-date"
+                type="date"
+                value={form.startDate}
+                disabled={saving}
+                onChange={(event) => set('startDate')(event.target.value)}
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="recur-end-date">To *</Label>
+              <Input
+                id="recur-end-date"
+                type="date"
+                value={form.endDate}
+                disabled={saving}
+                onChange={(event) => set('endDate')(event.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="recur-start">Start time *</Label>
+              <Input
+                id="recur-start"
+                type="time"
+                value={form.startTime}
+                disabled={saving}
+                onChange={(event) => set('startTime')(event.target.value)}
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="recur-end">End time *</Label>
+              <Input
+                id="recur-end"
+                type="time"
+                value={form.endTime}
+                disabled={saving}
+                onChange={(event) => set('endTime')(event.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-1.5">
+            <Label htmlFor="recur-title">Title</Label>
+            <Input
+              id="recur-title"
+              placeholder="e.g. Evening batch"
+              maxLength={200}
+              value={form.title}
+              disabled={saving}
+              onChange={(event) => set('title')(event.target.value)}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="recur-subject">Subject</Label>
+              <Input
+                id="recur-subject"
+                placeholder="Mathematics"
+                maxLength={200}
+                value={form.subject}
+                disabled={saving}
+                onChange={(event) => set('subject')(event.target.value)}
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="recur-topic">Topic</Label>
+              <Input
+                id="recur-topic"
+                placeholder="Algebra"
+                maxLength={200}
+                value={form.topic}
+                disabled={saving}
+                onChange={(event) => set('topic')(event.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-1.5">
+            <Label htmlFor="recur-instructor">Teacher</Label>
+            <Input
+              id="recur-instructor"
+              placeholder="Who is teaching"
+              maxLength={200}
+              value={form.instructor}
+              disabled={saving}
+              onChange={(event) => set('instructor')(event.target.value)}
+            />
+          </div>
+
+          <div className="grid gap-1.5">
+            <Label htmlFor="recur-location">Room / location</Label>
+            <Input
+              id="recur-location"
+              placeholder="e.g. Room 2 · Online"
+              maxLength={200}
+              value={form.location}
+              disabled={saving}
+              onChange={(event) => set('location')(event.target.value)}
+            />
+          </div>
+
+          {preview ? (
+            preview.capError ? (
+              <p className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
+                {preview.capError}
+              </p>
+            ) : (
+              <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                Will create{' '}
+                <span className="font-semibold text-foreground">{preview.count}</span>{' '}
+                classes · {preview.days} · {preview.time}
+              </p>
+            )
+          ) : null}
+
+          {formError ? (
+            <p className="rounded-lg border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs text-red-600 dark:text-red-400">
+              {formError}
+            </p>
+          ) : null}
+
+          <div className="mt-1 flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={saving}
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              onClick={() => void handleSubmit()}
+              disabled={saving}
+            >
+              {saving ? 'Creating…' : 'Create schedule'}
+            </Button>
+          </div>
+        </div>
       </SheetContent>
     </Sheet>
   );

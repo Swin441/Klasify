@@ -29,6 +29,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { findSession } from '../attendance/service'
 import {
   countRecurringOccurrences,
+  validateBatchId,
   validateCancellable,
   validateRecurringCap,
   validateRecurringInput,
@@ -132,6 +133,7 @@ export async function createScheduledClass(
       subject: textOrNull(input.subject),
       topic: textOrNull(input.topic),
       instructor: textOrNull(input.instructor),
+      location: textOrNull(input.location),
       notes: textOrNull(input.notes),
       status: input.status == null ? 'scheduled' : (input.status as ScheduleStatus),
       created_by: userId,
@@ -205,20 +207,45 @@ export async function createRecurringSchedule(
   const startTime = String(input.start_time).trim()
   const endTime = String(input.end_time).trim()
 
-  const payload = dates.map((class_date) => ({
-    account_id: accountId,
-    batch_id: batchId,
-    class_date,
-    start_time: startTime,
-    end_time: endTime,
-    title: textOrNull(input.title),
-    subject: textOrNull(input.subject),
-    topic: textOrNull(input.topic),
-    instructor: textOrNull(input.instructor),
-    notes: null,
-    status: 'scheduled' as const,
-    created_by: userId,
-  }))
+  // Duplicate-skip: the unique constraint on (account_id, batch_id,
+  // class_date, start_time) (migration 048) would turn a re-submitted
+  // or overlapping recurring range into an opaque 500. Fetch the
+  // occurrences that already exist and create only the missing ones,
+  // so re-running a schedule is safe and the count is honest.
+  const { data: existing, error: existingErr } = await db
+    .from('scheduled_classes')
+    .select('class_date')
+    .eq('account_id', accountId)
+    .eq('batch_id', batchId)
+    .eq('start_time', startTime)
+    .in('class_date', dates)
+  if (existingErr) throwDbError('check existing scheduled classes')
+  const existingDates = new Set(
+    ((existing ?? []) as Array<{ class_date: string }>).map(
+      (row) => row.class_date,
+    ),
+  )
+
+  const payload = dates
+    .filter((class_date) => !existingDates.has(class_date))
+    .map((class_date) => ({
+      account_id: accountId,
+      batch_id: batchId,
+      class_date,
+      start_time: startTime,
+      end_time: endTime,
+      title: textOrNull(input.title),
+      subject: textOrNull(input.subject),
+      topic: textOrNull(input.topic),
+      instructor: textOrNull(input.instructor),
+      location: textOrNull(input.location),
+      notes: null,
+      status: 'scheduled' as const,
+      created_by: userId,
+    }))
+
+  // Every occurrence already exists - nothing to write.
+  if (payload.length === 0) return { created: 0 }
 
   const { error } = await db.from('scheduled_classes').insert(payload)
   if (error) throwDbError('create recurring schedule')
@@ -292,6 +319,7 @@ export async function getScheduledClass(
 // ------------------------------------------------------------
 
 export interface ScheduleClassPatch {
+  batch_id?: unknown
   class_date?: unknown
   start_time?: unknown
   end_time?: unknown
@@ -299,6 +327,7 @@ export interface ScheduleClassPatch {
   subject?: unknown
   topic?: unknown
   instructor?: unknown
+  location?: unknown
   notes?: unknown
   status?: unknown
 }
@@ -310,6 +339,19 @@ export async function updateScheduledClass(
   patch: ScheduleClassPatch,
 ): Promise<ScheduledClassRow> {
   const current = await getScheduledClass(db, accountId, id)
+
+  // Optional batch move: the edit sheet sends batch_id on every save.
+  // Validate + verify ownership before any write; foreign/unknown
+  // batches are rejected with the same validation error surface.
+  let batchId = current.batch_id
+  if (patch.batch_id !== undefined) {
+    const batchErr = validateBatchId(patch.batch_id)
+    if (batchErr) throw new ScheduleValidationError(batchErr)
+    batchId = String(patch.batch_id)
+    if (batchId !== current.batch_id) {
+      await ensureBatchInAccount(db, accountId, batchId)
+    }
+  }
 
   // Status lifecycle is enforced before any write.
   if (patch.status !== undefined) {
@@ -324,10 +366,11 @@ export async function updateScheduledClass(
   if (
     patch.start_time !== undefined ||
     patch.end_time !== undefined ||
-    patch.class_date !== undefined
+    patch.class_date !== undefined ||
+    patch.batch_id !== undefined
   ) {
     const merged = validateScheduleClassInput({
-      batch_id: current.batch_id,
+      batch_id: batchId,
       class_date: patch.class_date ?? current.class_date,
       start_time: startTime,
       end_time: endTime,
@@ -344,6 +387,9 @@ export async function updateScheduledClass(
   const { data, error } = await db
     .from('scheduled_classes')
     .update({
+      ...(patch.batch_id !== undefined && batchId !== current.batch_id
+        ? { batch_id: batchId }
+        : {}),
       ...(patch.class_date !== undefined
         ? { class_date: String(patch.class_date) }
         : {}),
@@ -360,6 +406,9 @@ export async function updateScheduledClass(
       ...(patch.topic !== undefined ? { topic: textOrNull(patch.topic) } : {}),
       ...(patch.instructor !== undefined
         ? { instructor: textOrNull(patch.instructor) }
+        : {}),
+      ...(patch.location !== undefined
+        ? { location: textOrNull(patch.location) }
         : {}),
       ...(patch.notes !== undefined ? { notes: textOrNull(patch.notes) } : {}),
       ...(patch.status !== undefined ? { status: patch.status } : {}),

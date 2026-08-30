@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ALLOWED_TRANSITIONS,
   RECURRING_MAX_CLASSES,
   WEEKDAYS,
   countRecurringOccurrences,
@@ -44,6 +43,42 @@ describe('validateScheduleClassInput - single class', () => {
         notes: 'Bring the textbook',
       }),
     ).toBeNull()
+  })
+
+  it('accepts an optional room/location', () => {
+    expect(
+      validateScheduleClassInput({
+        batch_id: BATCH,
+        class_date: '2026-09-10',
+        start_time: '09:00',
+        end_time: '10:30',
+        location: 'Room 2',
+      }),
+    ).toBeNull()
+  })
+
+  it('treats a whitespace-only location as absent', () => {
+    expect(
+      validateScheduleClassInput({
+        batch_id: BATCH,
+        class_date: '2026-09-10',
+        start_time: '09:00',
+        end_time: '10:30',
+        location: '   ',
+      }),
+    ).toBeNull()
+  })
+
+  it('rejects an over-long location', () => {
+    expect(
+      validateScheduleClassInput({
+        batch_id: BATCH,
+        class_date: '2026-09-10',
+        start_time: '09:00',
+        end_time: '10:30',
+        location: 'x'.repeat(201),
+      }),
+    ).toBe('location must be 200 characters or fewer')
   })
 
   it('accepts an explicit valid status', () => {
@@ -313,6 +348,34 @@ describe('recurring schedule validation', () => {
         end_time: '18:00',
       }),
     ).toBe('batch is required')
+  })
+
+  it('accepts an optional location', () => {
+    expect(
+      validateRecurringInput({
+        batch_id: BATCH,
+        start_date: '2026-09-01',
+        end_date: '2026-10-31',
+        weekdays: ['monday'],
+        start_time: '17:00',
+        end_time: '18:00',
+        location: 'Room 3 · Online',
+      }),
+    ).toBeNull()
+  })
+
+  it('rejects an over-long location', () => {
+    expect(
+      validateRecurringInput({
+        batch_id: BATCH,
+        start_date: '2026-09-01',
+        end_date: '2026-10-31',
+        weekdays: ['monday'],
+        start_time: '17:00',
+        end_time: '18:00',
+        location: 'x'.repeat(201),
+      }),
+    ).toBe('location must be 200 characters or fewer')
   })
 })
 

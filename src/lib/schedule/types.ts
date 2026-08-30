@@ -31,6 +31,8 @@ export interface ScheduledClassRow {
   subject: string | null
   topic: string | null
   instructor: string | null
+  /** Optional room/location label (migration 049). */
+  location: string | null
   notes: string | null
   status: ScheduleStatus
   attendance_session_id: string | null

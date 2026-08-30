@@ -11,10 +11,10 @@
 // transition (PATCH status=cancelled) — records are never deleted.
 // ============================================================
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CalendarRange,
+  ClipboardCheck,
   Loader2,
   Plus,
   RefreshCcw,
@@ -22,7 +22,6 @@ import {
   SearchX,
   TriangleAlert,
   UserRound,
-  XCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ScheduledClassRow } from '@/lib/schedule/types';
@@ -34,6 +33,7 @@ import { Badge } from '@/components/ui/badge';
 import { CreateClassSheet } from '@/components/schedule/create-class-sheet';
 import { CreateRecurringSheet } from '@/components/schedule/create-recurring-sheet';
 import { ClassDetailSheet } from '@/components/schedule/class-detail-sheet';
+import { useStartAttendance } from '@/components/schedule/use-start-attendance';
 
 type Tab = 'today' | 'week';
 
@@ -147,12 +147,11 @@ function nextOfClass(
 export default function SchedulePage() {
   const { canSendMessages } = useAuth()
   const canEdit = canSendMessages
-  const router = useRouter()
 
   const [tab, setTab] = useState<Tab>('today')
   const todayIso = useMemo(() => todayLocalIsoDate(), [])
   const [todayClasses, setTodayClasses] = useState<ScheduledClassRow[]>([])
-  const [weekStart, setWeekStart] = useState(mondayOf(todayIso))
+  const [weekStart] = useState(mondayOf(todayIso))
   const [weekClasses, setWeekClasses] = useState<ScheduledClassRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -163,6 +162,9 @@ export default function SchedulePage() {
   const [recurringOpen, setRecurringOpen] = useState(false)
   const [detailCls, setDetailCls] = useState<ScheduledClassRow | null>(null)
   const [editCls, setEditCls] = useState<ScheduledClassRow | null>(null)
+  // One-click attendance from the class cards (Today + This Week).
+  const { start: startAttendance, startingId: attendanceStartingId } =
+    useStartAttendance()
 
   // Batch options for the create sheets — convenience only; a failed
   // fetch just leaves the selectors empty.
@@ -247,7 +249,7 @@ export default function SchedulePage() {
             Schedule
           </h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Manage classes, batches and daily sessions.
+            Today&apos;s classes, the week ahead and daily operations.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -316,9 +318,30 @@ export default function SchedulePage() {
           nextClass={nextClass}
           canEdit={canEdit}
           onOpen={openDetail}
+          onAttendance={(cls) =>
+            void startAttendance({
+              classId: cls.id,
+              batchId: cls.batch_id,
+              classDate: cls.class_date,
+            })
+          }
+          attendanceStartingId={attendanceStartingId}
         />
       ) : (
-        <WeekView groups={weekGroups} todayIso={todayIso} canEdit={canEdit} onOpen={openDetail} />
+        <WeekView
+          groups={weekGroups}
+          todayIso={todayIso}
+          canEdit={canEdit}
+          onOpen={openDetail}
+          onAttendance={(cls) =>
+            void startAttendance({
+              classId: cls.id,
+              batchId: cls.batch_id,
+              classDate: cls.class_date,
+            })
+          }
+          attendanceStartingId={attendanceStartingId}
+        />
       )}
 
       <CreateClassSheet
@@ -380,12 +403,16 @@ function TodayView({
   nextClass,
   canEdit,
   onOpen,
+  onAttendance,
+  attendanceStartingId,
 }: {
   classes: ScheduledClassRow[]
   todayIso: string
   nextClass: ScheduledClassRow | null
   canEdit: boolean
   onOpen: (cls: ScheduledClassRow) => void
+  onAttendance: (cls: ScheduledClassRow) => void
+  attendanceStartingId: string | null
 }) {
   if (classes.length === 0) {
     return (
@@ -409,7 +436,7 @@ function TodayView({
           <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-primary">
             Next up
           </p>
-          <ClassCard cls={nextClass} todayIso={todayIso} isNext canEdit={canEdit} onOpen={onOpen} />
+          <ClassCard cls={nextClass} todayIso={todayIso} isNext canEdit={canEdit} onOpen={onOpen} onAttendance={onAttendance} attendancePending={attendanceStartingId === nextClass.id} />
         </section>
       ) : null}
       <ul className="flex flex-col gap-2">
@@ -421,6 +448,8 @@ function TodayView({
             isNext={cls.id === nextId}
             canEdit={canEdit}
             onOpen={onOpen}
+            onAttendance={onAttendance}
+            attendancePending={attendanceStartingId === cls.id}
           />
         ))}
       </ul>
@@ -433,11 +462,15 @@ function WeekView({
   todayIso,
   canEdit,
   onOpen,
+  onAttendance,
+  attendanceStartingId,
 }: {
   groups: WeekGroup[]
   todayIso: string
   canEdit: boolean
   onOpen: (cls: ScheduledClassRow) => void
+  onAttendance: (cls: ScheduledClassRow) => void
+  attendanceStartingId: string | null
 }) {
   if (groups.length === 0) {
     return (
@@ -467,6 +500,8 @@ function WeekView({
                 isNext={false}
                 canEdit={canEdit}
                 onOpen={onOpen}
+                onAttendance={onAttendance}
+                attendancePending={attendanceStartingId === cls.id}
               />
             ))}
           </ul>
@@ -481,12 +516,16 @@ function ClassCard({
   isNext,
   canEdit,
   onOpen,
+  onAttendance,
+  attendancePending,
 }: {
   cls: ScheduledClassRow
   todayIso: string
   isNext: boolean
   canEdit: boolean
   onOpen: (cls: ScheduledClassRow) => void
+  onAttendance: (cls: ScheduledClassRow) => void
+  attendancePending: boolean
 }) {
   const batchName = cls.batch?.name ?? 'Unknown batch'
   const courseName = cls.batch?.course?.name ?? null
@@ -526,6 +565,22 @@ function ClassCard({
         ) : null}
       </div>
       <div className="flex items-center gap-2 sm:shrink-0">
+        {canEdit && cls.status !== 'cancelled' ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={attendancePending}
+            onClick={() => onAttendance(cls)}
+          >
+            {attendancePending ? (
+              <Loader2 className="mr-1.5 size-4 animate-spin" />
+            ) : (
+              <ClipboardCheck className="mr-1.5 size-4" />
+            )}
+            Attendance
+          </Button>
+        ) : null}
         <Button type="button" variant="outline" size="sm" onClick={() => onOpen(cls)}>
           Open
         </Button>
