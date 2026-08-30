@@ -22,6 +22,9 @@ import { DEFAULT_RANGE } from '@/lib/intelligence/validation'
 import { getInstituteOverview } from '@/lib/intelligence/service'
 import { roundMoney } from '@/lib/intelligence/ui'
 import { formatCompactNumber } from '@/lib/currency'
+// Phase 14: today's classes for schedule-domain questions
+import { getTodaySchedule } from '@/lib/schedule/service'
+import type { ScheduledClassRow } from '@/lib/schedule/types'
 import type { CopilotResponse, CopilotDomain } from './types'
 import { CopilotError } from './types'
 
@@ -83,6 +86,8 @@ export interface CopilotData {
   latestExamResults: ExamResultRow[] | null
   latestExamName: string | null
   pendingFollowUps: FollowUpItemRow[] | null
+  /** Phase 14: today's classes for schedule-domain questions. */
+  todaySchedule: ScheduledClassRow[] | null
 }
 
 // ------------------------------------------------------------
@@ -108,6 +113,8 @@ export async function retrieveCopilotData(
   const needsExams = domains.includes('exams')
   const needsFollowUps = domains.includes('followups')
   const needsStudents = domains.includes('students')
+  // Phase 14: schedule domain needs today's classes (bounded server-side)
+  const needsSchedule = domains.includes('schedule')
 
   const batchP =
     needsAttendance || needsStudents ? fetchBatchAttendance(db, accountId) : Promise.resolve(null)
@@ -120,13 +127,20 @@ export async function retrieveCopilotData(
   const followUpsP =
     needsFollowUps || needsStudents ? fetchPendingFollowUps(db, accountId) : Promise.resolve(null)
 
-  const [overview, batchAttendance, outstandingStudents, examData, pendingFollowUps] =
+  // Today's classes — bounded to a single day's records by the schedule
+  // service. A failure resolves to null so it never breaks the copilot.
+  const scheduleP = needsSchedule
+    ? getTodaySchedule(db, accountId, new Date().toISOString().slice(0, 10)).catch(() => null)
+    : Promise.resolve(null)
+
+  const [overview, batchAttendance, outstandingStudents, examData, pendingFollowUps, todaySchedule] =
     await Promise.all([
       overviewP.catch(() => null),
       batchP.catch(() => null),
       outstandingP.catch(() => null),
       examP.catch(() => null),
       followUpsP.catch(() => null),
+      scheduleP.catch(() => null),
     ])
 
   return {
@@ -136,6 +150,7 @@ export async function retrieveCopilotData(
     latestExamResults: examData?.results ?? null,
     latestExamName: examData?.examName ?? null,
     pendingFollowUps,
+    todaySchedule,
   }
 }
 
@@ -434,6 +449,19 @@ export function formatContext(data: CopilotData, domains: CopilotDomain[]): stri
       const student = f.studentName ? ` — ${f.studentName}` : ''
       const due = f.dueAt ? new Date(f.dueAt).toISOString().slice(0, 10) : 'no deadline'
       sections.push(`  ${f.title}${student} (due: ${due})${flag} [${f.status}]`)
+    }
+  }
+
+  // Phase 14: today's schedule — compact per-class lines the model can
+  // cite. Only emitted when the schedule domain was requested and data
+  // exists; a null/empty list is simply skipped.
+  if (data.todaySchedule && data.todaySchedule.length > 0) {
+    sections.push('', "--- TODAY'S CLASSES ---")
+    for (const c of data.todaySchedule) {
+      const batch = c.batch?.name ?? 'no batch'
+      const topic = [c.subject, c.topic].filter(Boolean).join(' · ')
+      const desc = topic ? `${batch} — ${topic}` : batch
+      sections.push(`  ${c.start_time}–${c.end_time}  ${desc} [${c.status}]`)
     }
   }
 

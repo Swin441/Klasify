@@ -24,6 +24,7 @@ import {
   formatContext,
   retrieveCopilotData,
   runCopilot,
+  type CopilotData,
 } from './service'
 import { generateReply } from '@/lib/ai/generate'
 import { loadAiConfig } from '@/lib/ai/config'
@@ -324,6 +325,49 @@ describe('formatContext', () => {
     if (data.overview) {
       expect(text).toContain(data.overview.period.label)
     }
+  })
+
+  // Phase 14: schedule domain emits a compact "TODAY'S CLASSES" section
+  // only when schedule data is present; otherwise it stays absent.
+  test('emits todays-classes section when schedule data exists', () => {
+    const data = {
+      overview: null,
+      batchAttendance: null,
+      outstandingStudents: null,
+      latestExamResults: null,
+      latestExamName: null,
+      pendingFollowUps: null,
+      todaySchedule: [
+        {
+          id: 'c1',
+          class_date: '2026-09-10',
+          start_time: '10:00',
+          end_time: '11:00',
+          status: 'scheduled',
+          batch: { id: 'b1', name: 'APSC Foundation', course: null },
+          subject: 'Indian Polity',
+          topic: 'Fundamental Rights',
+        },
+      ],
+    } as unknown as CopilotData
+    const text = formatContext(data, ['schedule'])
+    expect(text).toContain("TODAY'S CLASSES")
+    expect(text).toContain('APSC Foundation')
+    expect(text).toContain('Indian Polity')
+  })
+
+  test('omits todays-classes section when schedule data is null', () => {
+    const data = {
+      overview: null,
+      batchAttendance: null,
+      outstandingStudents: null,
+      latestExamResults: null,
+      latestExamName: null,
+      pendingFollowUps: null,
+      todaySchedule: null,
+    } as unknown as CopilotData
+    const text = formatContext(data, ['schedule'])
+    expect(text).not.toContain("TODAY'S CLASSES")
   })
 })
 

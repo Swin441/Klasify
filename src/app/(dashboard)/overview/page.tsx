@@ -24,6 +24,7 @@ import type { ComponentType } from 'react'
 import {
   ArrowUpRight,
   CalendarCheck,
+  CalendarRange,
   CircleDollarSign,
   ClipboardList,
   GraduationCap,
@@ -343,6 +344,16 @@ export default function OverviewPage() {
                   : 'Every balance is settled'
               }
               href="/students"
+            />
+            {/* Phase 14: today's-schedule operational awareness — opens
+                the Schedule command centre. */}
+            <KpiCard
+              label="Today's Classes"
+              value={snapshot.todaySchedule.total.toLocaleString()}
+              icon={CalendarRange}
+              tone={snapshot.todaySchedule.total > 0 ? 'good' : 'neutral'}
+              subtitle={`${snapshot.todaySchedule.scheduled} scheduled · ${snapshot.todaySchedule.completed} done · ${snapshot.todaySchedule.cancelled} cancelled`}
+              href="/schedule"
             />
             <KpiCard
               label="Avg Exam Score"

@@ -16,6 +16,7 @@ export const COPILOT_DOMAINS = [
   'fees',
   'exams',
   'followups',
+  'schedule',
 ] as const
 
 export type CopilotDomain = (typeof COPILOT_DOMAINS)[number]
@@ -33,6 +34,7 @@ export type CopilotActionType =
   | 'fees'
   | 'exams'
   | 'followups'
+  | 'schedule'
   | 'overview'
 
 /** One risk/attention insight card rendered under the answer. */

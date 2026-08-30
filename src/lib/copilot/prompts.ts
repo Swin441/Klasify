@@ -70,4 +70,5 @@ export const DOMAIN_LABELS: Record<CopilotDomain, string> = {
   fees: 'Fees & Payments',
   exams: 'Exams & Results',
   followups: 'Follow-ups',
+  schedule: 'Schedule',
 }

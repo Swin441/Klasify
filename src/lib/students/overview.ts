@@ -36,6 +36,9 @@ import {
   getStudentExamHistory,
   type ExamHistoryRow,
 } from '../exams/service'
+import { listSchedule } from '../schedule/service'
+import type { ScheduledClassRow } from '../schedule/types'
+import { todayLocalIsoDate } from '../admissions/ui'
 import {
   buildActivityTimeline,
   deriveAttention,
@@ -116,6 +119,13 @@ export interface StudentOverview {
     examName: string | null;
     counsellorName: string | null;
   };
+  /** Phase 14: next 1-3 classes for the student's batch (lightweight ops context). */
+  upcomingClasses: Array<
+    Pick<
+      ScheduledClassRow,
+      'id' | 'class_date' | 'start_time' | 'subject' | 'topic' | 'title' | 'status'
+    >
+  >;
   attendance: OverviewAttendance;
   fees: OverviewFee;
   exams: OverviewExam;
@@ -183,6 +193,31 @@ export async function getStudentOverview(
   const attendanceRows = await getStudentHistory(db, accountId, id)
   const examRows: readonly ExamHistoryRow[] = await getStudentExamHistory(db, accountId, id)
 
+  // Phase 14: lightweight "next classes" context for the student's
+  // batch — bounded to 3 scheduled classes from today onwards. Purely
+  // informational: a schedule failure must never fail the overview.
+  let upcomingClasses: StudentOverview['upcomingClasses'] = []
+  if (admission.batch?.id) {
+    try {
+      const rows = await listSchedule(db, accountId, {
+        from: todayLocalIsoDate(),
+        batchId: admission.batch.id,
+        status: 'scheduled',
+      })
+      upcomingClasses = rows.slice(0, 3).map((row) => ({
+        id: row.id,
+        class_date: row.class_date,
+        start_time: row.start_time,
+        subject: row.subject,
+        topic: row.topic,
+        title: row.title,
+        status: row.status,
+      }))
+    } catch {
+      upcomingClasses = []
+    }
+  }
+
   const attendance = summarizeAttendance(attendanceRows)
   const exams = summarizeExams(examRows)
   const feeLatest = latestPayment(payments)
@@ -218,6 +253,7 @@ export async function getStudentOverview(
       examName: admission.deal?.exam?.name ?? null,
       counsellorName: admission.counsellor_name ?? null,
     },
+    upcomingClasses,
     attendance,
     fees: {
       totalFee: feeSummary.total_fee,

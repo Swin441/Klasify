@@ -65,6 +65,7 @@ const ACTION_TYPES = new Set([
   'fees',
   'exams',
   'followups',
+  'schedule',
   'overview',
 ])
 
@@ -80,6 +81,7 @@ export const DEFAULT_ACTION_HREFS: Record<string, string> = {
   fees: '/students',
   exams: '/exams',
   followups: '/follow-up-queue',
+  schedule: '/schedule',
   overview: '/overview',
 }
 
@@ -142,6 +144,14 @@ export const INTENT_PATTERNS: ReadonlyArray<{
     terms: [
       'student', 'students', 'attention', 'risk', 'risky',
       'inactive', 'dropping', 'cancelled', 'no activity',
+    ],
+  },
+  {
+    domain: 'schedule',
+    terms: [
+      'schedule', 'class', 'classes', 'timetable', 'session', 'sessions',
+      'today', 'upcoming', 'next class', 'batch class', 'batch today',
+      'what time', 'when is', 'cancelled class',
     ],
   },
 ]

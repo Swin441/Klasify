@@ -39,6 +39,9 @@ import { RANGE_DAYS, rangeLabel, type RangeKey } from './validation'
 import { DEFAULT_LOW_ATTENDANCE_THRESHOLD } from '../smart-followups/validation'
 import { LOW_ATTENDANCE_MIN_SESSIONS } from '../smart-followups/triggers'
 import type { AttendanceStatus } from '../attendance/validation'
+// Phase 14: today's-class counts come from the schedule domain itself
+// (single source of truth) rather than a duplicate query here.
+import { getTodaySchedule } from '../schedule/service'
 import type {
   AttentionIssue,
   AttentionStudentItem,
@@ -851,9 +854,36 @@ export async function getInstituteOverview(
     days,
   }
 
+  // ----------------------------------------------------------
+  // Phase 14: today's schedule — one bounded operational read so
+  // the dashboard opens with immediate daily awareness. A failure
+  // degrades to zero counts and never fails the snapshot.
+  // ----------------------------------------------------------
+  const todayKey = nowIso.slice(0, 10)
+  let todaySchedule: InstituteOverview['todaySchedule'] = {
+    date: todayKey,
+    total: 0,
+    scheduled: 0,
+    completed: 0,
+    cancelled: 0,
+  }
+  try {
+    const todayClasses = await getTodaySchedule(db, accountId, todayKey)
+    todaySchedule = {
+      date: todayKey,
+      total: todayClasses.length,
+      scheduled: todayClasses.filter((c) => c.status === 'scheduled').length,
+      completed: todayClasses.filter((c) => c.status === 'completed').length,
+      cancelled: todayClasses.filter((c) => c.status === 'cancelled').length,
+    }
+  } catch {
+    // keep the zeroed counts — the card simply reads "no classes today"
+  }
+
   return {
     period,
     generatedAt: nowIso,
+    todaySchedule,
     students: {
       active: activeStudents,
       cancelled: cancelledStudents,

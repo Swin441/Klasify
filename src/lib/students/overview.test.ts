@@ -22,6 +22,7 @@ const { getStudentFeeSummary } = vi.hoisted(() => ({ getStudentFeeSummary: vi.fn
 const { listStudentPayments } = vi.hoisted(() => ({ listStudentPayments: vi.fn() }))
 const { getStudentHistory } = vi.hoisted(() => ({ getStudentHistory: vi.fn() }))
 const { getStudentExamHistory } = vi.hoisted(() => ({ getStudentExamHistory: vi.fn() }))
+const { listSchedule } = vi.hoisted(() => ({ listSchedule: vi.fn() }))
 
 vi.mock('../admissions/service', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../admissions/service')>()
@@ -38,6 +39,10 @@ vi.mock('../attendance/service', async (importOriginal) => {
 vi.mock('../exams/service', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../exams/service')>()
   return { ...actual, getStudentExamHistory }
+})
+vi.mock('../schedule/service', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../schedule/service')>()
+  return { ...actual, listSchedule }
 })
 
 import {
@@ -166,6 +171,8 @@ beforeEach(() => {
     exam('e-2', 'Test 2', '2026-02-15', 80),
     exam('e-1', 'Test 1', '2026-01-15', 90),
   ])
+  // Phase 14: schedule context is optional — empty by default.
+  listSchedule.mockResolvedValue([])
 })
 describe('getStudentOverview', () => {
   it('validates the admission id before any work', async () => {
@@ -188,6 +195,43 @@ describe('getStudentOverview', () => {
     expect(overview.academic.courseName).toBe('NEET Crash')
     expect(overview.academic.batchName).toBe('NEET Morning')
     expect(overview.academic.examName).toBe('NEET')
+  })
+
+  it('includes up to three upcoming classes for the student batch', async () => {
+    listSchedule.mockResolvedValue([
+      { id: 'sc-1', class_date: '2026-09-01', start_time: '17:00', subject: 'Physics', topic: 'Optics', title: null, status: 'scheduled' },
+      { id: 'sc-2', class_date: '2026-09-02', start_time: '17:00', subject: 'Physics', topic: 'Waves', title: null, status: 'scheduled' },
+      { id: 'sc-3', class_date: '2026-09-03', start_time: '17:00', subject: 'Physics', topic: 'Thermo', title: null, status: 'scheduled' },
+      { id: 'sc-4', class_date: '2026-09-04', start_time: '17:00', subject: 'Physics', topic: 'Modern', title: null, status: 'scheduled' },
+    ])
+    const overview = await getStudentOverview(DB, ACCOUNT_ID, ADMISSION_ID)
+    expect(listSchedule).toHaveBeenCalledWith(DB, ACCOUNT_ID, {
+      from: expect.any(String),
+      batchId: 'b-1',
+      status: 'scheduled',
+    })
+    expect(overview.upcomingClasses).toHaveLength(3)
+    expect(overview.upcomingClasses[0]).toEqual({
+      id: 'sc-1',
+      class_date: '2026-09-01',
+      start_time: '17:00',
+      subject: 'Physics',
+      topic: 'Optics',
+      title: null,
+      status: 'scheduled',
+    })
+  })
+
+  it('keeps upcoming classes empty when there is no batch or the schedule query fails', async () => {
+    getAdmission.mockResolvedValue({ ...admission(), batch: null })
+    const noBatch = await getStudentOverview(DB, ACCOUNT_ID, ADMISSION_ID)
+    expect(noBatch.upcomingClasses).toEqual([])
+    expect(listSchedule).not.toHaveBeenCalled()
+
+    getAdmission.mockResolvedValue(admission())
+    listSchedule.mockRejectedValue(new Error('boom'))
+    const failed = await getStudentOverview(DB, ACCOUNT_ID, ADMISSION_ID)
+    expect(failed.upcomingClasses).toEqual([])
   })
 
   it('computes attendance metrics with late counted as attended', async () => {

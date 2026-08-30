@@ -42,6 +42,7 @@ const ACTION_ICONS: Record<CopilotAction['type'], React.ComponentType<{ classNam
   exams: ExternalLink,
   followups: ExternalLink,
   overview: ExternalLink,
+  schedule: ExternalLink,
 }
 
 export default function CopilotPage() {

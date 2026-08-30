@@ -63,6 +63,19 @@ export default function AttendancePage() {
   // flips batch/date quickly; only the newest request may land.
   const requestRef = useRef(0);
 
+  // Phase 14 deep-link support: /attendance?batch=<id>&date=YYYY-MM-DD
+  // (the Schedule page's "Mark Attendance" action links here). Read
+  // once on mount; explicit user selections afterwards always win.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const batchParam = params.get('batch');
+    const dateParam = params.get('date');
+    if (batchParam) setBatchId(batchParam);
+    if (dateParam) setDate(dateParam);
+    // Runs once on mount — the deep link is initial state, not live sync.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Catalog options for the batch selector. Failure degrades to the
   // empty select state — the same convention as /students filters.
   useEffect(() => {

@@ -26,6 +26,12 @@ import type { StudentOverview } from '@/lib/students/overview';
 import type { StudentActivityItem } from '@/lib/students/ui';
 import type { FollowUpQueueEntry } from '@/lib/smart-followups/service';
 import {
+  formatTime,
+  scheduleStatusBadgeClass,
+  scheduleStatusLabel,
+  shortDateLabel,
+} from '@/lib/schedule/ui';
+import {
   followUpStatusBadgeClass,
   followUpStatusLabel,
   triggerLabel,
@@ -142,6 +148,7 @@ export function Student360Overview({
       <FollowUpsPanel admissionId={admissionId} />
       <ActivityTimeline items={overview.recentActivity} currency={defaultCurrency} />
       <AcademicContext overview={overview} currency={defaultCurrency} />
+      <UpcomingClassesPanel classes={overview.upcomingClasses} />
       <QuickActions
         canEdit={canEdit}
         onOpenAttendance={onOpenAttendance}
@@ -530,6 +537,54 @@ function SummaryItem({
         {value ?? '—'}
       </dd>
     </div>
+  );
+}
+
+// ------------------------------------------------------------
+// Upcoming classes (Phase 14)
+// ------------------------------------------------------------
+
+/**
+ * Lightweight "next classes" context for the student's batch.
+ * Purely informational — an empty list renders nothing so the
+ * panel never displaces the established summary sections.
+ */
+function UpcomingClassesPanel({
+  classes,
+}: {
+  classes: StudentOverview['upcomingClasses'];
+}) {
+  if (classes.length === 0) return null;
+  return (
+    <section className="rounded-xl border border-border bg-card p-3">
+      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+        <CalendarDays className="size-3.5" />
+        Upcoming classes
+      </h3>
+      <ul className="flex flex-col gap-1.5">
+        {classes.map((cls) => (
+          <li
+            key={cls.id}
+            className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/30 px-2.5 py-1.5"
+          >
+            <div className="min-w-0">
+              <p className="truncate text-sm text-foreground">
+                {cls.title || cls.subject || cls.topic || 'Class'}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {shortDateLabel(cls.class_date)} · {formatTime(cls.start_time)}
+              </p>
+            </div>
+            <Badge
+              variant="outline"
+              className={`shrink-0 ${scheduleStatusBadgeClass(cls.status)}`}
+            >
+              {scheduleStatusLabel(cls.status)}
+            </Badge>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

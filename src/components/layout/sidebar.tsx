@@ -11,6 +11,7 @@ import {
   Bell,
   Bot,
   CalendarCheck,
+  CalendarRange,
   ClipboardList,
   Crown,
   CalendarClock,
@@ -128,6 +129,7 @@ const navItems: NavItem[] = [
   // Attendance operations (Phase 5) — literal label until its message
   // keys land in messages/*.json alongside the feature.
   { href: "/attendance", label: "Attendance", icon: CalendarCheck },
+  { href: "/schedule", label: "Schedule", icon: CalendarRange },
   // Exam & results operations (Phase 7) — literal label until its
   // message keys land in messages/*.json alongside the feature.
   { href: "/exams", label: "Exams", icon: ClipboardList },

@@ -88,6 +88,17 @@ describe('classifyIntent', () => {
     expect(domains).toContain('followups')
   })
 
+  test('routes schedule questions to the schedule domain', () => {
+    const domains = classifyIntent('What classes are happening today?')
+    expect(domains).toContain('schedule')
+    expect(domains).toContain('overview')
+  })
+
+  test('routes batch/timetable questions to the schedule domain', () => {
+    const domains = classifyIntent('Show me the timetable for my batch')
+    expect(domains).toContain('schedule')
+  })
+
   test('returns multiple domains for mixed questions', () => {
     const domains = classifyIntent(
       'Which students have low attendance and pending fees?',

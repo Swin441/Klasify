@@ -128,6 +128,15 @@ export interface InstituteOverview {
   period: IntelligencePeriod
   /** When the snapshot was built (ISO). */
   generatedAt: string
+  /** Phase 14: today's scheduled-class counts (operational awareness). */
+  todaySchedule: {
+    /** Local calendar day key YYYY-MM-DD the counts refer to. */
+    date: string
+    total: number
+    scheduled: number
+    completed: number
+    cancelled: number
+  }
 
   students: {
     /** Current admitted students (lifetime state, not period-bound). */
