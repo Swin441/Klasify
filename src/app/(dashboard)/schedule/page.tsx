@@ -28,6 +28,7 @@ import type { ScheduledClassRow } from '@/lib/schedule/types';
 import { todayLocalIsoDate } from '@/lib/admissions/ui';
 import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
+import { attendanceStateBadgeClass, attendanceStateForClass, attendanceStateLabel } from '@/lib/attendance-automation/ui';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CreateClassSheet } from '@/components/schedule/create-class-sheet';
@@ -530,6 +531,7 @@ function ClassCard({
   const batchName = cls.batch?.name ?? 'Unknown batch'
   const courseName = cls.batch?.course?.name ?? null
   const topicLine = [cls.subject, cls.topic].filter(Boolean).join(' · ')
+  const attendanceState = attendanceStateForClass(cls)
 
   return (
     <li
@@ -545,12 +547,15 @@ function ClassCard({
         </div>
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <p className="truncate text-sm font-medium text-foreground">
             {cls.title || topicLine || batchName}
           </p>
           <Badge variant="outline" className={`shrink-0 ${statusBadgeClass(cls.status)}`}>
             {statusLabel(cls.status)}
+          </Badge>
+          <Badge variant="outline" className={`shrink-0 ${attendanceStateBadgeClass(attendanceState)}`}>
+            {attendanceStateLabel(attendanceState)}
           </Badge>
         </div>
         <p className="truncate text-xs text-muted-foreground">

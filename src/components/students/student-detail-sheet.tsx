@@ -545,6 +545,7 @@ export function StudentDetailSheet({
               displayName: student.contact?.name ?? 'Student',
               subtitle: student.contact?.phone ?? '',
               status: 'present',
+              pending: false,
             }}
             batchName={student.batch?.name ?? null}
           />

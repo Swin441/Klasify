@@ -10,7 +10,7 @@
 // the flow predictable and `saving` prevents double submissions.
 // ============================================================
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CheckCheck, CheckCircle2, Clock, Loader2, Save, XCircle } from 'lucide-react';
 import type { AttendanceStatus } from '@/lib/attendance/validation';
 import {
@@ -42,6 +42,11 @@ interface RosterEditorProps {
    * side so the two interactions never overlap.
    */
   onOpenHistory?: (entry: RosterEntry) => void;
+  /** Phase 15: the loaded session id — enables finalization. */
+  sessionId?: string | null;
+  finalizing?: boolean;
+  /** Marks the session finalised (optionally confirming pending first). */
+  onFinalize?: () => void;
 }
 
 const STATUS_OPTIONS: Array<{
@@ -79,16 +84,23 @@ export function RosterEditor({
   saving,
   onSave,
   onOpenHistory,
+  sessionId,
+  finalizing = false,
+  onFinalize,
 }: RosterEditorProps) {
   const [drafts, setDrafts] = useState<Record<string, AttendanceStatus>>({});
+  const [seededFor, setSeededFor] = useState(entries);
 
   // Re-seed drafts whenever a fresh roster lands (initial load or the
   // post-save canonical refresh) so the UI mirrors the server truth.
-  useEffect(() => {
+  // Reset-during-render (React's recommended alternative to a
+  // setState-in-effect) — no cascading render between commits.
+  if (seededFor !== entries) {
+    setSeededFor(entries);
     const seeded: Record<string, AttendanceStatus> = {};
     for (const item of entries) seeded[item.admissionId] = item.status;
     setDrafts(seeded);
-  }, [entries]);
+  }
 
   const currentEntries = useMemo(
     () =>
@@ -154,6 +166,23 @@ export function RosterEditor({
             )}
             {saving ? 'Saving…' : 'Save attendance'}
           </Button>
+          {canEdit && sessionId && onFinalize ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={disabled || finalizing || entries.length === 0}
+              onClick={onFinalize}
+              title="Confirm all Pending students as Present and finalise this session"
+            >
+              {finalizing ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <CheckCheck className="size-4" />
+              )}
+              Mark pending Present & finalise
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -182,6 +211,11 @@ export function RosterEditor({
                     <p className="text-sm font-medium">{item.displayName}</p>
                   )}
                   <p className="text-xs text-muted-foreground">{item.subtitle}</p>
+                  {item.pending ? (
+                    <span className="mt-0.5 inline-flex items-center rounded-md border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-medium text-sky-600 dark:text-sky-400">
+                      Pending
+                    </span>
+                  ) : null}
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap justify-end gap-1.5">

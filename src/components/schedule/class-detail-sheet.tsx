@@ -37,6 +37,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import {
+  attendanceStateBadgeClass,
+  attendanceStateForClass,
+  attendanceStateLabel,
+} from '@/lib/attendance-automation/ui';
 
 interface ClassDetailSheetProps {
   open: boolean;
@@ -84,6 +89,7 @@ export function ClassDetailSheet({
   const router = useRouter();
   const [cancelling, setCancelling] = useState(false);
   const [startingAttendance, setStartingAttendance] = useState(false);
+  const [finalizing, setFinalizing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const requestRef = useRef(0);
 
@@ -164,6 +170,40 @@ export function ClassDetailSheet({
   // class starts its register, a completed one resumes/backfills it.
   // The session link itself is idempotent server-side.
   const canTakeAttendance = cls.status !== 'cancelled';
+  const attendanceState = attendanceStateForClass(cls);
+
+  async function handleFinalize() {
+    if (!cls?.attendance_session_id || finalizing) return;
+    const requestId = ++requestRef.current;
+    setFinalizing(true);
+    setActionError(null);
+    try {
+      const resp = await fetch(
+        `/api/attendance/sessions/${encodeURIComponent(cls.attendance_session_id)}/finalize`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fillPendingPresent: false }),
+        },
+      );
+      const body = (await resp.json().catch(() => null)) as
+        | { outcome?: string; error?: string }
+        | null;
+      if (requestRef.current !== requestId) return;
+      if (!resp.ok) {
+        throw new Error(body?.error ?? `Could not finalise (HTTP ${resp.status})`);
+      }
+      toast.success('Attendance finalised');
+      onOpenChange(false);
+      onChanged(cls);
+    } catch (err) {
+      if (requestRef.current === requestId) {
+        setActionError(err instanceof Error ? err.message : 'Could not finalise');
+      }
+    } finally {
+      if (requestRef.current === requestId) setFinalizing(false);
+    }
+  }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -178,6 +218,12 @@ export function ClassDetailSheet({
               className={`shrink-0 ${scheduleStatusBadgeClass(cls.status)}`}
             >
               {scheduleStatusLabel(cls.status)}
+            </Badge>
+            <Badge
+              variant="outline"
+              className={`shrink-0 ${attendanceStateBadgeClass(attendanceState)}`}
+            >
+              {attendanceStateLabel(attendanceState)}
             </Badge>
           </SheetTitle>
         </SheetHeader>
@@ -241,6 +287,22 @@ export function ClassDetailSheet({
                 )}
                 {cls.attendance_session_id ? 'Open attendance' : 'Mark Attendance'}
               </Button>
+              {cls.attendance_session_id &&
+              cls.attendance_session?.status !== 'finalized' ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void handleFinalize()}
+                  disabled={finalizing || cancelling || startingAttendance}
+                >
+                  {finalizing ? (
+                    <Loader2 className="mr-1.5 size-4 animate-spin" />
+                  ) : (
+                    <ClipboardCheck className="mr-1.5 size-4" />
+                  )}
+                  Finalise attendance
+                </Button>
+              ) : null}
               {cls.status === 'cancelled' ? (
                 <p className="text-center text-xs text-muted-foreground">
                   Cancelled classes cannot take attendance.

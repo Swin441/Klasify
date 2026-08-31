@@ -98,7 +98,8 @@ function textOrNull(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null
 }
 
-const CLASS_SELECT = '*, batch:batches(*, course:courses(*))'
+const CLASS_SELECT =
+  '*, batch:batches(*, course:courses(*)), attendance_session:attendance_sessions(status, finalized_at)'
 
 /** Map a raw row (embed result) to the wire contract. */
 function toRow(row: Record<string, unknown>): ScheduledClassRow {
@@ -492,7 +493,7 @@ export async function startAttendanceForClass(
 
   // Find-or-create the attendance session for the batch+date. Missing
   // session creation mirrors attendance/service.ts saveAttendance.
-  let session = await findSession(db, accountId, cls.batch_id, cls.class_date)
+  let session: { id: string } | null = await findSession(db, accountId, cls.batch_id, cls.class_date)
   if (!session) {
     const { data: sessData, error: sessErr } = await db
       .from('attendance_sessions')

@@ -24,6 +24,8 @@ export interface RosterEntry {
   /** Secondary line (phone, or an id fragment as last resort). */
   subtitle: string;
   status: AttendanceStatus;
+  /** Phase 15: true when the student has no record (is Pending). */
+  pending: boolean;
 }
 
 export interface AttendanceSummary {

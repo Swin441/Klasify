@@ -36,6 +36,8 @@ export interface ScheduledClassRow {
   notes: string | null
   status: ScheduleStatus
   attendance_session_id: string | null
+  /** Linked attendance session state (Phase 15), when one exists. */
+  attendance_session?: { status: string; finalized_at: string | null } | null
   created_at: string
   updated_at: string
   /** Embedded batch context (with course name when resolvable). */

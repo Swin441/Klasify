@@ -80,6 +80,20 @@ export interface OverviewAttendance {
   absent: number;
   late: number;
   latest: { status: AttendanceStatus; date: string } | null;
+  /**
+   * Phase 15: the most recent scheduled class (today or earlier) for
+   * the student's batch and its attendance state — 'pending' when the
+   * student has no record yet (awaiting confirmation).
+   */
+  latestClass:
+    | {
+        classId: string;
+        classDate: string;
+        title: string | null;
+        subject: string | null;
+        status: AttendanceStatus | 'pending';
+      }
+    | null;
 }
 
 export interface OverviewFee {
@@ -218,7 +232,53 @@ export async function getStudentOverview(
     }
   }
 
+  // Phase 15: the student's most recent scheduled class (today or
+  // earlier) and their attendance state for it. No record row means
+  // 'pending' — the student has not confirmed yet. Informational only:
+  // a schedule/attendance failure never fails the overview.
+  let latestClass: StudentOverview['attendance']['latestClass'] = null
+  if (admission.batch?.id) {
+    try {
+      const rows = await listSchedule(db, accountId, {
+        to: todayLocalIsoDate(),
+        batchId: admission.batch.id,
+      })
+      const last = [...rows].reverse().find((row) => row.status !== 'cancelled')
+      if (last) {
+        let status: AttendanceStatus | 'pending' = 'pending'
+        if (last.attendance_session_id) {
+          const { data: rec } = await db
+            .from('attendance_records')
+            .select('status')
+            .eq('account_id', accountId)
+            .eq('session_id', last.attendance_session_id)
+            .eq('admission_id', id)
+            .maybeSingle()
+          if (rec) {
+            const recStatus = (rec as { status: AttendanceStatus }).status
+            if (recStatus === 'present' || recStatus === 'absent' || recStatus === 'late') {
+              status = recStatus
+            }
+          }
+        }
+        latestClass = {
+          classId: last.id,
+          classDate: last.class_date,
+          title: last.title,
+          subject: last.subject,
+          status,
+        }
+      }
+    } catch {
+      latestClass = null
+    }
+  }
+
   const attendance = summarizeAttendance(attendanceRows)
+  const attendanceWithLatestClass: StudentOverview['attendance'] = {
+    ...attendance,
+    latestClass,
+  }
   const exams = summarizeExams(examRows)
   const feeLatest = latestPayment(payments)
   const recentActivity = buildActivityTimeline({
@@ -254,7 +314,7 @@ export async function getStudentOverview(
       counsellorName: admission.counsellor_name ?? null,
     },
     upcomingClasses,
-    attendance,
+    attendance: attendanceWithLatestClass,
     fees: {
       totalFee: feeSummary.total_fee,
       totalPaid: feeSummary.total_paid,

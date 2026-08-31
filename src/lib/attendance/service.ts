@@ -28,6 +28,28 @@ export class AttendanceNotFoundError extends Error {
 }
 
 /**
+ * Minimal attendance-session shape surfaced by service lookups. Typed
+ * explicitly (Phase 15) so callers never rely on untyped rows.
+ */
+export type AttendanceSessionLookup = {
+  id: string
+  account_id: string
+  batch_id: string
+  attendance_date: string
+  status: string
+  finalized_at: string | null
+}
+
+/** Admission row embedded with the student contact for roster building. */
+type RosterAdmissionContact = { name: string | null; phone: string | null }
+type RosterAdmissionRow = {
+  id: string
+  status: string | null
+  /** Postgrest may embed a to-one relation as an object or singleton array. */
+  contact: RosterAdmissionContact | RosterAdmissionContact[] | null
+}
+
+/**
  * Find an attendance session by account, batch and date.
  */
 export async function findSession(
@@ -35,7 +57,7 @@ export async function findSession(
   accountId: string,
   batchId: string,
   date: string,
-): Promise<any | null> {
+): Promise<AttendanceSessionLookup | null> {
   const { data, error } = await db
     .from('attendance_sessions')
     .select('*')
@@ -62,6 +84,12 @@ export type RosterEntryRow = {
   student_name: string | null
   student_phone: string | null
   attendance_status: AttendanceStatus
+  /**
+   * Phase 15: true when the student has NO attendance record for the
+   * session — they are Pending (sent the WhatsApp request but have not
+   * confirmed, or were never marked). Never auto-converted to absent.
+   */
+  pending: boolean
 }
 
 /**
@@ -72,7 +100,7 @@ export async function getRosterWithAttendance(
   accountId: string,
   batchId: string,
   date: string,
-): Promise<{ session: any | null; roster: Array<RosterEntryRow> }> {
+): Promise<{ session: AttendanceSessionLookup | null; roster: Array<RosterEntryRow> }> {
   const dateErr = validateAttendanceDate(date)
   if (dateErr) throw new AttendanceValidationError(dateErr)
 
@@ -109,17 +137,17 @@ export async function getRosterWithAttendance(
       attendanceMap.set(r.admission_id, r.status)
     }
   }
-  const roster = admissions.map((adm: any): RosterEntryRow => {
-    const contact = (adm.contact ?? null) as {
-      name?: string | null
-      phone?: string | null
-    } | null
+  const roster = admissions.map((adm: RosterAdmissionRow): RosterEntryRow => {
+    const rawContact = adm.contact
+    const contact = Array.isArray(rawContact) ? (rawContact[0] ?? null) : rawContact
+    const hasRecord = attendanceMap.has(adm.id)
     return {
       admission_id: adm.id,
       admission_status: String(adm.status ?? ''),
       student_name: contact?.name ?? null,
       student_phone: contact?.phone ?? null,
       attendance_status: (attendanceMap.get(adm.id) ?? 'present') as AttendanceStatus,
+      pending: !hasRecord,
     }
   })
   return { session, roster }
@@ -155,7 +183,7 @@ export async function saveAttendance(
     .eq('account_id', accountId)
     .eq('batch_id', batchId)
   if (admFetchErr) throw new Error('Failed to query admissions')
-  const admissionIds = new Set(admissions.map((a: any) => a.id))
+  const admissionIds = new Set(admissions.map((a: { id: string }) => a.id))
   for (const rec of records) {
     if (!admissionIds.has(rec.admission_id)) {
       throw new AttendanceValidationError(`admission_id ${rec.admission_id} not part of batch`)
@@ -163,7 +191,7 @@ export async function saveAttendance(
   }
 
   // Upsert session
-  let session = await findSession(db, accountId, batchId, date)
+  let session: { id: string } | null = await findSession(db, accountId, batchId, date)
   if (!session) {
     const { data: sessData, error: sessErr } = await db
       .from('attendance_sessions')
@@ -227,7 +255,7 @@ export async function getStudentHistory(
     .eq('account_id', accountId)
     .eq('admission_id', admissionId)
   if (recErr) throw new Error('Failed to query attendance_records')
-  const sessionIds = records.map((r: any) => r.session_id)
+  const sessionIds = records.map((r: { session_id: string }) => r.session_id)
   const { data: sessions, error: sessErr } = await db
     .from('attendance_sessions')
     .select('id,attendance_date')
@@ -237,7 +265,7 @@ export async function getStudentHistory(
   for (const s of sessions ?? []) {
     sessionMap.set(s.id, s.attendance_date)
   }
-  return records.map((r: any) => ({
+  return records.map((r: { session_id: string; status: AttendanceStatus; marked_at: string }) => ({
     session_date: sessionMap.get(r.session_id) ?? '',
     status: r.status,
     marked_at: r.marked_at,

@@ -171,11 +171,17 @@ export function Student360Overview({
  * this is a summary, not a second task manager.
  */
 function FollowUpsPanel({ admissionId }: { admissionId: string | null }) {
-  const [entries, setEntries] = useState<FollowUpQueueEntry[]>([]);
+  // Loaded entries are keyed by the admission they belong to, so a
+  // switch to another student shows nothing until its own fetch lands
+  // (same behaviour as the previous reset-on-change, without a
+  // cascading setState-in-effect render).
+  const [loaded, setLoaded] = useState<{
+    admissionId: string | null;
+    entries: FollowUpQueueEntry[];
+  }>({ admissionId: null, entries: [] });
   const requestRef = useRef(0);
 
   useEffect(() => {
-    setEntries([]);
     if (!admissionId) return;
     const requestId = ++requestRef.current;
     (async () => {
@@ -187,12 +193,14 @@ function FollowUpsPanel({ admissionId }: { admissionId: string | null }) {
           | { followUps?: FollowUpQueueEntry[] }
           | null;
         if (requestRef.current !== requestId || !resp.ok) return;
-        setEntries((body?.followUps ?? []).slice(0, 4));
+        setLoaded({ admissionId, entries: (body?.followUps ?? []).slice(0, 4) });
       } catch {
-        if (requestRef.current === requestId) setEntries([]);
+        // Quiet by design — a failed fetch renders nothing (see below).
       }
     })();
   }, [admissionId]);
+
+  const entries = loaded.admissionId === admissionId ? loaded.entries : [];
 
   if (entries.length === 0) return null;
 
@@ -318,6 +326,18 @@ function MetricRow({
         <p className="mt-1 text-[11px] text-muted-foreground">
           {a.present}P · {a.absent}A · {a.late}L
         </p>
+        {a.latestClass ? (
+          <p className="mt-1 truncate text-[11px] text-muted-foreground">
+            Latest:{' '}
+            {a.latestClass.status === 'pending'
+              ? '⏳ Awaiting confirmation'
+              : a.latestClass.status === 'present'
+                ? '✓ Present'
+                : a.latestClass.status === 'late'
+                  ? '⏰ Late'
+                  : '✕ Absent'}
+          </p>
+        ) : null}
       </MetricCard>
 
       <MetricCard

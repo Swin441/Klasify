@@ -10,6 +10,7 @@ import { verifyMetaWebhookSignature } from '@/lib/whatsapp/webhook-signature'
 import { runAutomationsForTrigger } from '@/lib/automations/engine'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
+import { processAttendanceReply } from '@/lib/attendance-automation/service'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import {
   handleTemplateWebhookChange,
@@ -864,6 +865,25 @@ async function processMessage(
         interactive_reply_id: interactiveReplyId ?? undefined,
       },
     }).catch((err) => console.error('[automations] dispatch failed:', err))
+  }
+
+  // Phase 15: automated attendance replies. Deterministic ONLY — the
+  // exact `attendance_present:{class_id}` / `attendance_absent:{class_id}`
+  // button payload updates attendance; ambiguous text is never allowed
+  // to alter records (the student stays pending). The service re-derives
+  // account/class/batch/admission from the authenticated webhook context
+  // and is idempotent against duplicate webhook deliveries.
+  if (interactiveReplyId?.startsWith('attendance_')) {
+    try {
+      await processAttendanceReply(supabaseAdmin(), {
+        accountId,
+        userId: configOwnerUserId,
+        contactId: contactRecord.id,
+        replyId: interactiveReplyId,
+      })
+    } catch (err) {
+      console.error('[attendance-automation] attendance reply failed:', err)
+    }
   }
 
   // AI auto-reply. Runs only for plain-text inbound the deterministic

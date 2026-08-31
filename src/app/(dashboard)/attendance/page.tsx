@@ -24,6 +24,7 @@ import { todayLocalIsoDate } from '@/lib/admissions/ui';
 import type { AttendanceStatus } from '@/lib/attendance/validation';
 import type { RosterEntryRow } from '@/lib/attendance/service';
 import { normalizeStatus, type RosterEntry } from '@/lib/attendance/ui';
+import { TodayAttendanceSummary } from '@/components/attendance/today-summary';
 import { RosterEditor } from '@/components/attendance/roster-editor';
 import { StudentAttendanceHistoryDrawer } from '@/components/attendance/student-attendance-history-drawer';
 import { Button } from '@/components/ui/button';
@@ -56,6 +57,11 @@ export default function AttendancePage() {
   const [loadingRoster, setLoadingRoster] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [finalizing, setFinalizing] = useState(false);
+  // Phase 15: the loaded session id (for finalization) and a key used
+  // to refetch today's attendance overview after a save/finalize.
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [summaryRefreshKey, setSummaryRefreshKey] = useState(0);
   // The roster entry whose history drawer is open (null = closed).
   const [historyStudent, setHistoryStudent] = useState<RosterEntry | null>(null);
 
@@ -73,7 +79,6 @@ export default function AttendancePage() {
     if (batchParam) setBatchId(batchParam);
     if (dateParam) setDate(dateParam);
     // Runs once on mount — the deep link is initial state, not live sync.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Catalog options for the batch selector. Failure degrades to the
@@ -125,10 +130,12 @@ export default function AttendancePage() {
             displayName: row.student_name?.trim() || 'Unnamed student',
             subtitle: row.student_phone?.trim() ?? '',
             status: normalizeStatus(row.attendance_status),
+            pending: row.pending ?? false,
           }),
         );
         if (requestRef.current !== requestId) return; // stale response
         setEntries(mapped);
+        setSessionId(body?.session?.id ?? null);
       } catch (error) {
         if (requestRef.current !== requestId) return; // stale response
         setEntries([]);
@@ -170,6 +177,7 @@ export default function AttendancePage() {
       // Refresh from the server so the editor mirrors canonical state
       // (also re-seeds the drafts and clears any local drift).
       await loadRoster(batchId, date);
+      setSummaryRefreshKey((key) => key + 1);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not save attendance');
     } finally {
@@ -179,15 +187,50 @@ export default function AttendancePage() {
 
   const selectedBatchName = batches.find((batch) => batch.id === batchId)?.name;
 
+  async function handleFinalize(fillPendingPresent: boolean) {
+    if (!sessionId || finalizing) return;
+    setFinalizing(true);
+    try {
+      const resp = await fetch(
+        `/api/attendance/sessions/${encodeURIComponent(sessionId)}/finalize`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fillPendingPresent }),
+        },
+      );
+      const body = (await resp.json().catch(() => null)) as
+        | { outcome?: string; error?: string }
+        | null;
+      if (!resp.ok) {
+        throw new Error(body?.error ?? `Could not finalize attendance (HTTP ${resp.status})`);
+      }
+      toast.success(fillPendingPresent ? 'Attendance finalised' : 'Attendance finalised');
+      await loadRoster(batchId, date);
+      setSummaryRefreshKey((key) => key + 1);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not finalize attendance');
+    } finally {
+      setFinalizing(false);
+    }
+  }
+
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 p-4 lg:p-6">
       <header>
         <h1 className="text-xl font-semibold tracking-tight">Attendance</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Mark the daily register for a batch. Saved statuses reload with the
-          same batch and date.
+          Review today&apos;s classes, confirm Pending students and finalise.
         </p>
       </header>
+
+      <TodayAttendanceSummary
+        refreshKey={summaryRefreshKey}
+        onOpen={(batch, date) => {
+          setBatchId(batch);
+          setDate(date);
+        }}
+      />
 
       <section className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-card p-4">
         <div className="space-y-1.5">
@@ -276,6 +319,9 @@ export default function AttendancePage() {
             saving={saving}
             onSave={handleSave}
             onOpenHistory={setHistoryStudent}
+            sessionId={sessionId}
+            finalizing={finalizing}
+            onFinalize={() => void handleFinalize(true)}
           />
         </section>
       )}

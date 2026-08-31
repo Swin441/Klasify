@@ -13,7 +13,7 @@ import {
 } from './ui';
 
 function entry(id: string, status: RosterEntry['status']): RosterEntry {
-  return { admissionId: id, displayName: id, subtitle: '', status };
+  return { admissionId: id, displayName: id, subtitle: '', status, pending: false };
 }
 
 describe('normalizeStatus', () => {

@@ -168,6 +168,7 @@ describe('getRosterWithAttendance', () => {
       student_name: 'Aarav Sharma',
       student_phone: '+91 98765 43210',
       attendance_status: 'absent',
+      pending: false,
     });
     expect(roster[1]).toMatchObject({
       admission_id: admittedId,
@@ -185,13 +186,16 @@ describe('getRosterWithAttendance', () => {
     }
 
     // Admissions without a saved record default to "present";
-    // lifecycle status (even 'cancelled') is still preserved.
+    // lifecycle status (even 'cancelled') is still preserved. Phase 15:
+    // they are also flagged `pending: true` (no record yet) and are
+    // never auto-converted to absent.
     expect(roster[2]).toMatchObject({
       admission_id: cancelledId,
       admission_status: 'cancelled',
       attendance_status: 'present',
       student_name: null,
       student_phone: null,
+      pending: true,
     });
   });
 
