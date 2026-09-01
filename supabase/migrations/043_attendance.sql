@@ -41,19 +41,19 @@ CREATE INDEX IF NOT EXISTS idx_attendance_sessions_date ON attendance_sessions(a
 ALTER TABLE attendance_sessions ENABLE ROW LEVEL SECURITY;
 
 -- SELECT
-DROP POLICY IF EXISTS attendance_sessions_select;
+DROP POLICY IF EXISTS attendance_sessions_select ON attendance_sessions;
 CREATE POLICY attendance_sessions_select ON attendance_sessions FOR SELECT USING (is_account_member(account_id));
 
 -- INSERT
-DROP POLICY IF EXISTS attendance_sessions_insert;
+DROP POLICY IF EXISTS attendance_sessions_insert ON attendance_sessions;
 CREATE POLICY attendance_sessions_insert ON attendance_sessions FOR INSERT WITH CHECK (is_account_member(account_id, 'agent'));
 
 -- UPDATE
-DROP POLICY IF EXISTS attendance_sessions_update;
+DROP POLICY IF EXISTS attendance_sessions_update ON attendance_sessions;
 CREATE POLICY attendance_sessions_update ON attendance_sessions FOR UPDATE USING (is_account_member(account_id, 'agent')) WITH CHECK (is_account_member(account_id, 'agent'));
 
 -- DELETE
-DROP POLICY IF EXISTS attendance_sessions_delete;
+DROP POLICY IF EXISTS attendance_sessions_delete ON attendance_sessions;
 CREATE POLICY attendance_sessions_delete ON attendance_sessions FOR DELETE USING (is_account_member(account_id, 'agent'));
 
 -- Trigger to keep updated_at
@@ -80,19 +80,19 @@ CREATE INDEX IF NOT EXISTS idx_attendance_records_admission ON attendance_record
 ALTER TABLE attendance_records ENABLE ROW LEVEL SECURITY;
 
 -- SELECT
-DROP POLICY IF EXISTS attendance_records_select;
+DROP POLICY IF EXISTS attendance_records_select ON attendance_records;
 CREATE POLICY attendance_records_select ON attendance_records FOR SELECT USING (is_account_member(account_id));
 
 -- INSERT
-DROP POLICY IF EXISTS attendance_records_insert;
+DROP POLICY IF EXISTS attendance_records_insert ON attendance_records;
 CREATE POLICY attendance_records_insert ON attendance_records FOR INSERT WITH CHECK (is_account_member(account_id, 'agent'));
 
 -- UPDATE
-DROP POLICY IF EXISTS attendance_records_update;
+DROP POLICY IF EXISTS attendance_records_update ON attendance_records;
 CREATE POLICY attendance_records_update ON attendance_records FOR UPDATE USING (is_account_member(account_id, 'agent')) WITH CHECK (is_account_member(account_id, 'agent'));
 
 -- DELETE
-DROP POLICY IF EXISTS attendance_records_delete;
+DROP POLICY IF EXISTS attendance_records_delete ON attendance_records;
 CREATE POLICY attendance_records_delete ON attendance_records FOR DELETE USING (is_account_member(account_id, 'agent'));
 
 -- Trigger to keep updated_at

@@ -64,23 +64,23 @@ CREATE INDEX IF NOT EXISTS idx_payments_date
 ALTER TABLE payments ENABLE ROW LEVEL SECURITY;
 
 -- SELECT
-DROP POLICY IF EXISTS payments_select;
+DROP POLICY IF EXISTS payments_select ON payments;
 CREATE POLICY payments_select ON payments FOR SELECT
   USING (is_account_member(account_id));
 
 -- INSERT
-DROP POLICY IF EXISTS payments_insert;
+DROP POLICY IF EXISTS payments_insert ON payments;
 CREATE POLICY payments_insert ON payments FOR INSERT
   WITH CHECK (is_account_member(account_id, 'agent'));
 
 -- UPDATE
-DROP POLICY IF EXISTS payments_update;
+DROP POLICY IF EXISTS payments_update ON payments;
 CREATE POLICY payments_update ON payments FOR UPDATE
   USING (is_account_member(account_id, 'agent'))
   WITH CHECK (is_account_member(account_id, 'agent'));
 
 -- DELETE
-DROP POLICY IF EXISTS payments_delete;
+DROP POLICY IF EXISTS payments_delete ON payments;
 CREATE POLICY payments_delete ON payments FOR DELETE
   USING (is_account_member(account_id, 'agent'));
 
