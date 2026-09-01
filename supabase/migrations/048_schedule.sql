@@ -28,6 +28,14 @@
 -- same-account references at the database level. Idempotent.
 -- ============================================================
 
+-- FK-target unique key so scheduled_classes can enforce a same-account
+-- attendance_session_id reference (pattern from migrations 041/042).
+-- It MUST be created BEFORE the composite FK below: PostgreSQL
+-- validates the referenced unique index at FK creation time, so this
+-- statement placed after the table would fail on a clean replay.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_attendance_sessions_account_id
+  ON attendance_sessions(account_id, id);
+
 CREATE TABLE IF NOT EXISTS scheduled_classes (
   id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   account_id           UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -88,11 +96,6 @@ CREATE INDEX IF NOT EXISTS idx_scheduled_classes_account_batch_date
   ON scheduled_classes(account_id, batch_id, class_date);
 CREATE INDEX IF NOT EXISTS idx_scheduled_classes_account_date_time
   ON scheduled_classes(account_id, class_date, start_time);
-
--- FK-target unique key so scheduled_classes can enforce a same-account
--- attendance_session_id reference (pattern from migrations 041/042).
-CREATE UNIQUE INDEX IF NOT EXISTS idx_attendance_sessions_account_id
-  ON attendance_sessions(account_id, id);
 
 ALTER TABLE scheduled_classes ENABLE ROW LEVEL SECURITY;
 
