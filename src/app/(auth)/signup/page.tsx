@@ -68,7 +68,7 @@ function SignupPageInner() {
       ? `${window.location.origin}/join/${encodeURIComponent(inviteToken)}`
       : undefined;
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -85,6 +85,33 @@ function SignupPageInner() {
       return;
     }
 
+    // Supabase returns a success/no-error response with `data.user === null`
+    // when the email is already registered — no new user is created and no
+    // confirmation email is sent (anti-enumeration). Surface that instead of
+    // claiming an email was sent.
+    if (!data.user) {
+      setError(
+        "An account with this email already exists. Please sign in instead."
+      );
+      setLoading(false);
+      return;
+    }
+
+    // A session means the account is already confirmed (or auto-confirmed),
+    // so the user can go straight into the app. A full-page navigation issues
+    // a fresh request that carries the just-written Supabase auth cookies to
+    // the middleware gating the destination (same pattern as /login). Preserve
+    // the invite round-trip when one was present.
+    if (data.session) {
+      const destination = inviteToken
+        ? `/join/${encodeURIComponent(inviteToken)}`
+        : "/dashboard";
+      window.location.href = destination;
+      return;
+    }
+
+    // data.user exists but no session — email confirmation is required and the
+    // confirmation link has been sent. Show the "Check your email" step.
     setSuccess(true);
     setLoading(false);
   };
