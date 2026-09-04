@@ -4,6 +4,10 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import {
+  EMAIL_RATE_LIMIT_MESSAGE,
+  isEmailRateLimitError,
+} from "@/lib/auth/email-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,13 +64,16 @@ function SignupPageInner() {
 
     setLoading(true);
 
-    // If we have an invite token, point Supabase's verification
-    // email back at the join page so the user can accept after
-    // verifying. Without a token, Supabase uses its default
-    // redirect (the app root).
+    // Always route the confirmation email through /auth/callback so the
+    // PKCE code is exchanged server-side into httpOnly cookies before
+    // the user reaches their destination. With an invite token we
+    // continue to /join/<token> after verification; otherwise the user
+    // goes straight to /dashboard.
     const emailRedirectTo = inviteToken
-      ? `${window.location.origin}/join/${encodeURIComponent(inviteToken)}`
-      : undefined;
+      ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(
+          `/join/${encodeURIComponent(inviteToken)}`
+        )}`
+      : `${window.location.origin}/auth/callback?next=/dashboard`;
 
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -75,21 +82,32 @@ function SignupPageInner() {
         data: {
           full_name: fullName,
         },
-        ...(emailRedirectTo ? { emailRedirectTo } : {}),
+        emailRedirectTo,
       },
     });
 
     if (error) {
-      setError(error.message);
+      // Rate limiting (over_email_send_rate_limit) means Supabase
+      // accepted the request but could not send the confirmation
+      // email — say that explicitly instead of a generic error.
+      setError(
+        isEmailRateLimitError(error) ? EMAIL_RATE_LIMIT_MESSAGE : error.message
+      );
       setLoading(false);
       return;
     }
 
-    // Supabase returns a success/no-error response with `data.user === null`
-    // when the email is already registered — no new user is created and no
-    // confirmation email is sent (anti-enumeration). Surface that instead of
-    // claiming an email was sent.
-    if (!data.user) {
+    // Anti-enumeration: for an already-registered CONFIRMED email, GoTrue
+    // returns HTTP 200 with a FAKE user (truthy, but with no identities —
+    // auth-js maps the bare response body to data.user). A genuine new
+    // signup always carries one email identity. Keep the null-user branch
+    // as a defensive fallback for empty-body responses.
+    const identities = data.user?.identities;
+    if (
+      !data.user ||
+      !Array.isArray(identities) ||
+      identities.length === 0
+    ) {
       setError(
         "An account with this email already exists. Please sign in instead."
       );
@@ -128,9 +146,10 @@ function SignupPageInner() {
               Check your email
             </CardTitle>
             <CardDescription className="text-muted-foreground">
-              We&apos;ve sent a confirmation link to{" "}
-              <span className="text-foreground">{email}</span>. Please check your
-              inbox and click the link to verify your account.
+              We&apos;ve requested a confirmation email for{" "}
+              <span className="text-foreground">{email}</span>. If it
+              doesn&apos;t arrive within a few minutes, please check your spam
+              folder.
             </CardDescription>
           </CardHeader>
           <CardContent>

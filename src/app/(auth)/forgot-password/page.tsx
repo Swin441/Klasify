@@ -3,6 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import {
+  EMAIL_RATE_LIMIT_MESSAGE,
+  isEmailRateLimitError,
+} from "@/lib/auth/email-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,7 +36,11 @@ export default function ForgotPasswordPage() {
     });
 
     if (error) {
-      setError(error.message);
+      // Rate limiting (over_email_send_rate_limit) means the reset
+      // email could not be sent right now — say that explicitly.
+      setError(
+        isEmailRateLimitError(error) ? EMAIL_RATE_LIMIT_MESSAGE : error.message
+      );
       setLoading(false);
       return;
     }
@@ -53,9 +61,10 @@ export default function ForgotPasswordPage() {
               Check your email
             </CardTitle>
             <CardDescription className="text-muted-foreground">
-              We&apos;ve sent a password reset link to{" "}
-              <span className="text-foreground">{email}</span>. Please check your
-              inbox.
+              If an account exists for{" "}
+              <span className="text-foreground">{email}</span>, we&apos;ve
+              requested a password reset email. If it doesn&apos;t arrive within
+              a few minutes, please check your spam folder.
             </CardDescription>
           </CardHeader>
           <CardContent>
