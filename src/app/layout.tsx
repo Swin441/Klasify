@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     default: "Klasify",
     template: "%s — Klasify",
   },
-  description: "AI WhatsApp Receptionist for Coaching Centers.",
+  description: "The operating system for coaching and tutoring institutes.",
   robots: {
     index: false,
     follow: false,

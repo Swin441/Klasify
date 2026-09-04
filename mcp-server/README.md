@@ -1,21 +1,23 @@
-# wacrm MCP server
+# klasify MCP server
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server for
-**[wacrm](https://github.com/ArnasDon/wacrm)** — the self-hostable
-WhatsApp CRM. It lets MCP clients (Claude Desktop, Claude Code, Cursor,
-and others) drive your CRM in natural language:
+**[Klasify](https://github.com/Swin441/Klasify)** — the operating system
+for coaching and tutoring institutes. It lets MCP clients (Claude
+Desktop, Claude Code, Cursor, and others) drive your institute in
+natural language:
 
 > "How many conversations are still open?"
 > "Find the contact for +1 415 555 0123 and show the last few messages."
 > "Draft and send an order-update template to Jane."
 
-It's a thin wrapper over wacrm's public [`/api/v1`](../docs/public-api.md)
-REST API. All auth, scoping, and rate limiting are enforced by your
-wacrm instance — this server just exposes the API as MCP tools.
+It's a thin wrapper over Klasify's public
+[`/api/v1`](../docs/public-api.md) REST API. All auth, scoping, and
+rate limiting are enforced by your Klasify instance — this server just
+exposes the API as MCP tools.
 
 ## Prerequisites
 
-1. A running wacrm instance (your own self-hosted deploy).
+1. A running Klasify instance (your own self-hosted deploy).
 2. An API key: in the dashboard go to **Settings → API keys → New API
    key** and grant only the scopes you need. The key is shown once.
 
@@ -24,12 +26,12 @@ wacrm instance — this server just exposes the API as MCP tools.
 The server reads two required environment variables and two optional
 write guards:
 
-| Variable                  | Required | Purpose                                                        |
-| ------------------------- | -------- | -------------------------------------------------------------- |
-| `WACRM_BASE_URL`          | yes      | Your instance URL, e.g. `https://crm.example.com`              |
-| `WACRM_API_KEY`           | yes      | An API key from the dashboard                                  |
-| `WACRM_ENABLE_WRITES`     | no       | `true` to expose contact writes + message sending             |
-| `WACRM_ENABLE_BROADCASTS` | no       | `true` to expose mass broadcasts (needs `WACRM_ENABLE_WRITES`) |
+| Variable                    | Required | Purpose                                                        |
+| --------------------------- | -------- | -------------------------------------------------------------- |
+| `KLASIFY_BASE_URL`          | yes      | Your instance URL, e.g. `https://crm.example.com`              |
+| `KLASIFY_API_KEY`           | yes      | An API key from the dashboard                                  |
+| `KLASIFY_ENABLE_WRITES`     | no       | `true` to expose contact writes + message sending             |
+| `KLASIFY_ENABLE_BROADCASTS` | no       | `true` to expose mass broadcasts (needs `KLASIFY_ENABLE_WRITES`) |
 
 ### Claude Desktop / Claude Code / Cursor
 
@@ -39,12 +41,12 @@ Add to your MCP client config (e.g. `claude_desktop_config.json`, or
 ```jsonc
 {
   "mcpServers": {
-    "wacrm": {
+    "klasify": {
       "command": "npx",
-      "args": ["-y", "wacrm-mcp"],
+      "args": ["-y", "klasify-mcp"],
       "env": {
-        "WACRM_BASE_URL": "https://crm.example.com",
-        "WACRM_API_KEY": "wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxx"
+        "KLASIFY_BASE_URL": "https://crm.example.com",
+        "KLASIFY_API_KEY": "wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxx"
       }
     }
   }
@@ -56,10 +58,10 @@ assistant change data or send messages, add the write guards:
 
 ```jsonc
 "env": {
-  "WACRM_BASE_URL": "https://crm.example.com",
-  "WACRM_API_KEY": "wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxx",
-  "WACRM_ENABLE_WRITES": "true",
-  "WACRM_ENABLE_BROADCASTS": "true"
+  "KLASIFY_BASE_URL": "https://crm.example.com",
+  "KLASIFY_API_KEY": "wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxx",
+  "KLASIFY_ENABLE_WRITES": "true",
+  "KLASIFY_ENABLE_BROADCASTS": "true"
 }
 ```
 
@@ -89,10 +91,10 @@ the server layers three guards:
 
 1. **Read-only by default.** Write and broadcast tools are not even
    registered — the model can't see them — unless you opt in via
-   `WACRM_ENABLE_WRITES` / `WACRM_ENABLE_BROADCASTS`.
-2. **API-key scopes.** Whatever the guards allow, your wacrm instance
-   still enforces the key's scopes. A call without the right scope
-   returns a clean `forbidden` error. Issue a read-only key for a
+   `KLASIFY_ENABLE_WRITES` / `KLASIFY_ENABLE_BROADCASTS`.
+2. **API-key scopes.** Whatever the guards allow, your Klasify
+   instance still enforces the key's scopes. A call without the right
+   scope returns a clean `forbidden` error. Issue a read-only key for a
    read-only assistant.
 3. **Explicit broadcast confirmation.** `send_broadcast` refuses to run
    unless called with `confirm: true`, and is marked `destructive` so
@@ -111,4 +113,4 @@ Logs go to **stderr** — stdout is reserved for the MCP protocol.
 
 ## License
 
-MIT — same as wacrm.
+MIT — same as Klasify.

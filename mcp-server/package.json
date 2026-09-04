@@ -1,22 +1,22 @@
 {
-  "name": "wacrm-mcp",
+  "name": "klasify-mcp",
   "version": "0.1.1",
-  "mcpName": "io.github.ArnasDon/wacrm-mcp",
-  "description": "Model Context Protocol (MCP) server for wacrm — drive your self-hosted WhatsApp CRM from Claude, Cursor, and other MCP clients.",
+  "mcpName": "io.github.ArnasDon/klasify-mcp",
+  "description": "Model Context Protocol (MCP) server for Klasify — drive your coaching-institute OS from Claude, Cursor, and other MCP clients.",
   "license": "MIT",
   "author": "Arnas Donauskas",
-  "homepage": "https://github.com/ArnasDon/wacrm",
+  "homepage": "https://github.com/ArnasDon/klasify",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ArnasDon/wacrm.git",
+    "url": "git+https://github.com/ArnasDon/klasify.git",
     "directory": "mcp-server"
   },
   "keywords": [
     "mcp",
     "model-context-protocol",
-    "wacrm",
-    "whatsapp",
-    "crm",
+    "klasify",
+    "coaching",
+    "institute",
     "claude",
     "ai"
   ],
@@ -25,7 +25,7 @@
     "node": ">=20.0.0"
   },
   "bin": {
-    "wacrm-mcp": "./dist/index.js"
+    "klasify-mcp": "./dist/index.js"
   },
   "files": [
     "dist",

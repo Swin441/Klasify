@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // ============================================================
-// wacrm MCP server — entry point.
+// Klasify MCP server — entry point.
 //
-// A stdio Model Context Protocol server that exposes the wacrm
+// A stdio Model Context Protocol server that exposes the Klasify
 // public API (`/api/v1`) as MCP tools, so an MCP client (Claude
-// Desktop, Cursor, etc.) can drive a self-hosted WhatsApp CRM in
+// Desktop, Cursor, etc.) can drive a self-hosted institute OS in
 // natural language.
 //
 // Transport is stdio: logs MUST go to stderr, never stdout (stdout
@@ -25,7 +25,7 @@ async function main(): Promise<void> {
   const config = loadConfig();
   const client = new WacrmClient(config);
 
-  const server = new McpServer({ name: 'wacrm-mcp', version: VERSION });
+  const server = new McpServer({ name: 'klasify-mcp', version: VERSION });
   const groups = registerTools(server, client, config);
 
   const transport = new StdioServerTransport();
@@ -33,13 +33,13 @@ async function main(): Promise<void> {
 
   // Stderr only — stdout is reserved for the MCP protocol.
   console.error(
-    `wacrm MCP server v${VERSION} ready — instance ${config.baseUrl}, ` +
+    `Klasify MCP server v${VERSION} ready — instance ${config.baseUrl}, ` +
       `tool groups: ${groups.join(', ')}` +
-      (config.enableWrites ? '' : ' (read-only; set WACRM_ENABLE_WRITES to allow changes)'),
+      (config.enableWrites ? '' : ' (read-only; set KLASIFY_ENABLE_WRITES to allow changes)'),
   );
 }
 
 main().catch((err) => {
-  console.error(`Failed to start wacrm MCP server: ${(err as Error).message}`);
+  console.error(`Failed to start Klasify MCP server: ${(err as Error).message}`);
   process.exit(1);
 });

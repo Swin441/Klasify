@@ -8,35 +8,22 @@ import { useAuth } from "@/hooks/use-auth";
 import { useTotalUnread } from "@/hooks/use-total-unread";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import {
-  Bell,
-  Bot,
-  CalendarCheck,
-  CalendarRange,
-  ClipboardList,
   Crown,
-  CalendarClock,
-  Gauge,
-  GitBranch,
-  LayoutDashboard,
-  ListChecks,
+  GraduationCap,
   LogOut,
-  MessageSquare,
-  Radio,
   Settings,
   Shield,
-  Sparkles,
   User,
-  UserRound,
   UserCog,
-  Users,
   UsersRound,
-  Workflow,
   X,
-  Zap,
-  Book,
-  GraduationCap,
 } from "lucide-react";
 import type { AccountRole } from "@/lib/auth/roles";
+import {
+  NAV_GROUPS,
+  type NavGroup,
+  type NavItem,
+} from "@/components/layout/nav";
 
 // Per-role chip metadata used in the sidebar's account strip + the
 // Members tab roster. Keeping this near both consumers in a single
@@ -88,65 +75,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-interface NavItem {
-  href: string;
-  /**
-   * Translation key for the label. Omit when `label` carries a literal
-   * string — used by newer features whose message keys haven't landed
-   * in messages/*.json yet (kept separate from unrelated i18n WIP).
-   */
-  labelKey?: string;
-  /** Literal label used verbatim when `labelKey` is absent. */
-  label?: string;
-  icon: typeof LayoutDashboard;
-  /**
-   * When true, the nav row renders a small "Beta" chip after the label.
-   * Purely informational — doesn't affect routing or access.
-   */
-  beta?: boolean;
-}
-
-const navItems: NavItem[] = [
-  // Institute Overview (Phase 11) — the coaching operations command
-  // centre, first because it's where an owner starts their day.
-  // Literal label alongside the other coaching ops items until its
-  // message keys land in messages/*.json.
-  { href: "/overview", label: "Overview", icon: Gauge },
-  { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
-  { href: "/inbox", labelKey: "inbox", icon: MessageSquare },
-  { href: "/follow-ups", labelKey: "followUps", icon: CalendarClock },
-  { href: "/notifications", labelKey: "notifications", icon: Bell },
-  { href: "/contacts", labelKey: "contacts", icon: Users },
-  { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
-  { href: "/broadcasts", labelKey: "broadcasts", icon: Radio },
-  { href: "/automations", labelKey: "automations", icon: Zap },
-  { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
-  { href: "/coaching-catalog", labelKey: "coachingCatalog", icon: Book },
-  { href: "/admissions", labelKey: "admissions", icon: GraduationCap },
-  // Student operations (Phase 4) — literal label until the students
-  // message keys land in messages/*.json alongside their feature.
-  { href: "/students", label: "Students", icon: UserRound },
-  // Attendance operations (Phase 5) — literal label until its message
-  // keys land in messages/*.json alongside the feature.
-  { href: "/attendance", label: "Attendance", icon: CalendarCheck },
-  { href: "/schedule", label: "Schedule", icon: CalendarRange },
-  // Exam & results operations (Phase 7) — literal label until its
-  // message keys land in messages/*.json alongside the feature.
-  { href: "/exams", label: "Exams", icon: ClipboardList },
-  // Smart follow-up queue (Phase 10) — automation-created operational
-  // work per student. Literal label alongside the other coaching ops
-  // items (distinct from the legacy CRM /follow-ups counsellor queue).
-  { href: "/follow-up-queue", label: "Smart Follow-ups", icon: ListChecks },
-  // Automation settings (Phase 10) — rule toggles, low-attendance
-  // threshold and WhatsApp template wiring.
-  { href: "/automation-settings", label: "Automation", icon: Sparkles },
-  { href: "/agents", labelKey: "aiAgents", icon: Bot },
-  { href: "/copilot", label: "AI Copilot", icon: Sparkles, beta: true },
-];
-
-const bottomNavItems: NavItem[] = [
-  { href: "/settings", labelKey: "settings", icon: Settings },
-];
+// Navigation lives in `@/components/layout/nav` — the institute-first
+// grouped information architecture (Phase 1), shared with the Header's
+// page-title resolution so labels are defined exactly once.
 
 interface SidebarProps {
   /** Controlled on mobile by the Header's hamburger button. Ignored on lg+. */
@@ -230,9 +161,11 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         {/* Logo row. On mobile we put a close button here; on desktop the
             close button is hidden since the sidebar is always-visible. */}
         <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
-          <Link href="/dashboard" className="flex items-center gap-2">
+          {/* Product home is the institute overview (Phase 1) — no longer
+              the legacy CRM dashboard. */}
+          <Link href="/overview" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <MessageSquare className="h-4 w-4" />
+              <GraduationCap className="h-4 w-4" />
             </div>
             <span className="text-sm font-semibold text-foreground">
               {t("title")}
@@ -248,94 +181,98 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
           </button>
         </div>
 
-        {/* Main navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
-          <ul className="flex flex-col gap-1">
-            {navItems.map((item) => {
-              const isActive =
-                pathname === item.href ||
-                (item.href !== "/dashboard" && pathname.startsWith(item.href));
+        {/* Main navigation — grouped institute-first IA (see nav.ts) */}
+        <nav className="flex-1 overflow-y-auto px-3 py-2">
+          {NAV_GROUPS.map((group: NavGroup) => (
+            <div key={group.titleKey} className="mt-3 first:mt-2">
+              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+                {t(group.titleKey as string)}
+              </p>
+              <ul className="flex flex-col gap-0.5">
+                {group.items.map((item: NavItem) => {
+                  // "Planned" items are roadmap placeholders: rendered
+                  // muted and non-clickable so the IA is visible without
+                  // advertising a dead link.
+                  if (item.planned) {
+                    return (
+                      <li key={item.href}>
+                        <span
+                          aria-disabled="true"
+                          className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground/60 lg:py-2"
+                        >
+                          <item.icon className="h-4 w-4" />
+                          <span className="flex-1">
+                            {t(item.labelKey as string)}
+                          </span>
+                          <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            {t("plannedChip")}
+                          </span>
+                        </span>
+                      </li>
+                    );
+                  }
 
-              const showUnreadDot =
-                item.href === "/inbox" && totalUnread > 0 && !isActive;
+                  const isActive =
+                    pathname === item.href || pathname.startsWith(item.href);
 
-              // Unlike the inbox dot, the notifications count stays visible
-              // even while the page is active — it reflects unread state
-              // (cleared by marking notifications read), not "currently
-              // viewing this section".
-              const showNotificationBadge =
-                item.href === "/notifications" && unreadNotifications > 0;
+                  const showUnreadDot =
+                    item.href === "/inbox" && totalUnread > 0 && !isActive;
 
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      // Taller on mobile so fingers can hit the row reliably (≥44px).
-                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:py-2",
-                      isActive
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    )}
-                  >
-                    <item.icon className="h-4 w-4" />
-                    <span className="flex-1">
-                      {item.label ?? t(item.labelKey as string)}
-                    </span>
-                    {item.beta && (
-                      <span
-                        aria-label={t("beta")}
-                        className="rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-300"
+                  // Unlike the inbox dot, the notifications count stays visible
+                  // even while the page is active — it reflects unread state
+                  // (cleared by marking notifications read), not "currently
+                  // viewing this section".
+                  const showNotificationBadge =
+                    item.href === "/notifications" && unreadNotifications > 0;
+
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className={cn(
+                          // Taller on mobile so fingers can hit the row reliably (≥44px).
+                          "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:py-2",
+                          isActive
+                            ? "bg-primary/10 text-primary"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                        )}
                       >
-                        {t("beta")}
-                      </span>
-                    )}
-                    {showUnreadDot && (
-                      <span
-                        aria-label={t("unreadConversations", { count: totalUnread })}
-                        className="relative flex h-2 w-2"
-                      >
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                      </span>
-                    )}
-                    {showNotificationBadge && (
-                      <span
-                        aria-label={t("unreadNotifications", { count: unreadNotifications })}
-                        className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
-                      >
-                        {unreadNotifications > 9 ? "9+" : unreadNotifications}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="my-4 border-t border-border" />
-
-          <ul className="flex flex-col gap-1">
-            {bottomNavItems.map((item) => {
-              const isActive = pathname.startsWith(item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:py-2",
-                      isActive
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    )}
-                  >
-                    <item.icon className="h-4 w-4" />
-                    {item.label ?? t(item.labelKey as string)}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                        <item.icon className="h-4 w-4" />
+                        <span className="flex-1">
+                          {t(item.labelKey as string)}
+                        </span>
+                        {item.beta && (
+                          <span
+                            aria-label={t("beta")}
+                            className="rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-300"
+                          >
+                            {t("beta")}
+                          </span>
+                        )}
+                        {showUnreadDot && (
+                          <span
+                            aria-label={t("unreadConversations", { count: totalUnread })}
+                            className="relative flex h-2 w-2"
+                          >
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                          </span>
+                        )}
+                        {showNotificationBadge && (
+                          <span
+                            aria-label={t("unreadNotifications", { count: unreadNotifications })}
+                            className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
+                          >
+                            {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
 
         {/* User section */}

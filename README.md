@@ -1,159 +1,119 @@
-# wacrm — CRM Template for WhatsApp
+# Klasify — the operating system for coaching and tutoring institutes
 
-> Self-hostable CRM template for WhatsApp® — shared inbox, contacts,
-> sales pipelines, broadcasts, and no-code automations. Fork it, brand
-> it, host it.
-
-<p align="center">
-  <a href="https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST">
-    <img src="./.github/assets/hostinger-deploy.png" alt="Ship your Node.js app in one click — Deploy to Hostinger" width="900">
-  </a>
-</p>
+> Admissions, batches, attendance, fees, exams, timetable, communication,
+> and automation for coaching institutes, tutoring centres, and
+> test-preparation businesses — self-hostable, with WhatsApp as a
+> built-in channel, not the product.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-violet.svg)](./LICENSE)
-[![CI](https://github.com/ArnasDon/wacrm/actions/workflows/ci.yml/badge.svg)](https://github.com/ArnasDon/wacrm/actions/workflows/ci.yml)
+[![CI](https://github.com/Swin441/Klasify/actions/workflows/ci.yml/badge.svg)](https://github.com/Swin441/Klasify/actions/workflows/ci.yml)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3ecf8e?logo=supabase)](https://supabase.com)
-[![Stars](https://img.shields.io/github/stars/ArnasDon/wacrm?style=social)](https://github.com/ArnasDon/wacrm/stargazers)
 
-The marketing site and self-host docs live in a separate repo:
-[ArnasDon/wacrm-site](https://github.com/ArnasDon/wacrm-site)
-([wacrm.tech](https://wacrm.tech)). This repo is the product —
-clone or fork it to run your own CRM.
+This repo is the product — clone or fork it and run your own institute
+OS. Full self-host docs live at [klasify.tech/docs](https://klasify.tech/docs).
 
 ## What you get out of the box
 
-- **Shared inbox** on the official WhatsApp Business API — multiple
-  agents working one number, per-conversation assignment, status, and
-  notes.
-- **Contacts + tags + custom fields**, CSV import, deduplication.
-- **Sales pipelines** (Kanban) with deals linked to conversations.
-- **Broadcasts** with Meta-approved templates, delivery + read
-  tracking, per-recipient variable substitution.
-- **No-code automations** — triggers on inbound messages, new
-  contacts, keywords, or schedule; conditional branches, waits,
-  tags, webhooks. Visual builder.
-- **AI reply assistant** — bring your own OpenAI or Anthropic key
-  (stored encrypted; no per-seat AI fee, your data stays yours).
-  One-click AI-drafted replies in the inbox, plus an optional
-  auto-reply bot with a per-conversation cap and clean human handoff.
-  Add a **knowledge base** (FAQs, policies, product docs) and it
-  answers from your own content — hybrid retrieval (Postgres full-text,
-  or semantic pgvector when an embeddings key is set).
-- **Real-time dashboard** — response times, daily volume, pipeline
-  value, cross-module activity feed.
-- **Team accounts** — invite teammates by link, role-based access
+- **Institute overview** — a live command centre: active students,
+  attendance, fee collection, exam performance, today's classes, and a
+  prioritised attention centre that flags at-risk students.
+- **Courses & batches** — build your catalogue (exam tracks, courses,
+  batches with timing, mode, capacity, and fees).
+- **Admissions & enquiry pipeline** — a Kanban funnel from enquiry to
+  admission, with lead sources, counselling follow-ups, and payment
+  state on every admission.
+- **Students** — a directory with a 360° profile: fees, payments,
+  attendance history, exam history, and communications in one place.
+- **Attendance** — roster marking per batch and date, plus automated
+  WhatsApp attendance requests after class with a review window.
+- **Timetable** — today/week class operations, recurring classes, and
+  one-click attendance start from a class.
+- **Exams & results** — exam events per batch, subjects, marks entry,
+  and per-student result history.
+- **Fees & payments** — a per-student payment ledger with partial
+  payments and race-safe recording.
+- **WhatsApp inbox** on the official WhatsApp Business API — multiple
+  staff on one number, per-conversation assignment, status, and notes.
+- **Campaigns** — Meta-approved template broadcasts with delivery +
+  read tracking and per-recipient variable substitution.
+- **Institute automation** — high-value triggers (absence, low
+  attendance, outstanding fees, admission welcome, exam results) with
+  idempotent execution and an operational follow-up queue. No-code
+  message automations and a visual flow builder are included.
+- **AI assistant** — bring your own OpenAI or Anthropic key (stored
+  encrypted; no per-seat AI fee, your data stays yours). One-click
+  drafted replies, an auto-reply bot with human handoff, and a
+  knowledge base (Postgres full-text, or semantic pgvector when an
+  embeddings key is set). An **AI copilot** proposes institute actions
+  for human approval — nothing executes without a click.
+- **Team accounts** — invite staff by link, role-based access
   (owner / admin / agent / viewer), ownership transfer. Every install
-  is account-scoped, so one shared inbox can be staffed by a whole
-  team. Solo use stays single-user with zero setup.
-- **Account management** — email, password, avatar, global sign-out.
+  is account-scoped (one account = one institute).
 - **Public REST API** (`/api/v1`) with scoped, revocable API keys —
-  build your own automations on top of your CRM. See
+  build your own integrations. See
   [docs/public-api.md](./docs/public-api.md).
-- **MCP server** — drive your CRM from Claude, Cursor, and other AI
+- **MCP server** — drive Klasify from Claude, Cursor, and other AI
   assistants over the [Model Context Protocol](https://modelcontextprotocol.io).
   Read-only by default, opt-in writes. See [docs/mcp.md](./docs/mcp.md)
   (server in [`mcp-server/`](./mcp-server)).
 
-## Why fork this?
+## Why self-host?
 
-This is a **template**, not a product. Forking means you get:
+Running Klasify yourself means:
 
 - **Full ownership** — your code, your Supabase project, your domain,
-  your data. No SaaS lock-in, no seat pricing, no trust dance.
-- **Full customisation** — add the fields your team needs, remove the
-  modules you don't, redesign anything. The stack is boring on
+  your data. No SaaS lock-in, no seat pricing.
+- **Full customisation** — add the fields your institute needs, remove
+  the modules you don't, redesign anything. The stack is boring on
   purpose (Next.js + Supabase + Tailwind) so the learning curve is
   short.
-- **Zero ops to start** — [Hostinger](https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST)
-  Managed Node.js deploys a fork in a few clicks. No Docker, no
-  Kubernetes, no infra team needed.
-  ([See below ↓](#-deploy-on-hostinger-recommended))
 - **Real security primitives** — token encryption (AES-256-GCM), RLS
   on every table, HMAC-verified webhooks, CSP, rate limiting, CI
   typecheck/build on every PR.
 
-Not a framework. Not an SDK. A concrete, working CRM you can stand up
-in an afternoon and make yours.
+Not a framework. Not an SDK. A concrete, working institute OS you can
+stand up in an afternoon and make yours.
 
 ## Quick start
 
 ```bash
-# Fork on GitHub first: https://github.com/ArnasDon/wacrm → Fork
-git clone https://github.com/<your-username>/wacrm.git
-cd wacrm
+git clone https://github.com/Swin441/Klasify.git
+cd Klasify
 npm install
 cp .env.local.example .env.local   # fill in Supabase + Meta creds
 npm run dev
 ```
 
 Open <http://localhost:3000>. You'll be redirected to `/login` (or
-`/dashboard` if already signed in).
+the institute overview if already signed in).
 
 Prefer containers? See [docs/docker.md](./docs/docker.md) for the
-Dockerfile + Docker Compose setup.
+Dockerfile + Docker Compose setup. Klasify also runs anywhere Node.js
+does (Vercel, Railway, your own VPS).
 
-## 🚀 Deploy on Hostinger (recommended)
+## Deployment
 
-<p align="center">
-  <a href="https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST">
-    <img src="./.github/assets/hostinger-deploy.png" alt="Ship your Node.js app in one click — Deploy to Hostinger" width="1000">
-  </a>
-</p>
-<p align="center">
-  <a href="https://wacrm.tech/docs/deployment-hostinger">
-    <img src="https://img.shields.io/badge/Step--by--step_guide-wacrm.tech%2Fdocs-111?style=for-the-badge" alt="Step-by-step guide" height="44">
-  </a>
-</p>
-
-**wacrm is built to run on [Hostinger](https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST).**
-It's the path we test, document, and recommend — and the fastest way
-to get a production-grade CRM live without owning a VPS or a
-Kubernetes cluster.
-
-### Why Hostinger?
-
-| | |
-|---|---|
-| **One-click Git deploy** | Connect your fork, push to `main`, Hostinger builds and ships it. No SSH, no Docker, no CI to wire up — this repo's own `main` deploys this way. |
-| **Managed Node.js** | Next.js 16 (App Router, server actions, ISR) runs out of the box on [Premium, Business, and Cloud](https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST) shared plans. You don't manage Node versions, processes, or reverse proxies. |
-| **Free SSL + free domain** | Automatic Let's Encrypt on your custom domain (or a free one included with annual plans). HTTPS is on by default — required for the WhatsApp Business webhook. |
-| **Global CDN + LiteSpeed** | Static assets cached at the edge, dynamic routes served from LiteSpeed. Snappy dashboards out of the box, no Cloudflare setup required. |
-| **Env vars + logs in hPanel** | Set `SUPABASE_*`, `WHATSAPP_*`, and `ENCRYPTION_KEY` from the panel — no `.env` on the server. Live application logs in the same UI. |
-| **DDoS protection + daily backups** | Built-in, no add-ons. The webhook endpoint is a public target — having protection at the edge matters. |
-| **Cheaper than a VPS** | Plans start at a few dollars a month — order-of-magnitude less than a comparable managed Node.js host, and you don't pay extra for the database (that's Supabase). |
-| **24/7 human support** | Live chat support in 20+ languages — useful when your CRM is the thing your team relies on to talk to customers. |
-
-### The 60-second version
-
-1. **Fork** this repo on GitHub.
-2. In **hPanel → Websites → Create**, pick **Node.js** and connect
-   your fork.
-3. Paste your Supabase + Meta env vars into hPanel.
-4. Push to `main`. Hostinger builds and serves it. Done.
-
-Full walkthrough with screenshots:
-**[wacrm.tech/docs/deployment-hostinger](https://wacrm.tech/docs/deployment-hostinger)**.
-
-> _Note: wacrm is MIT-licensed and runs anywhere Node.js does
-> (Vercel, Railway, your own VPS). Hostinger is recommended, not
-> required._
+Klasify ships with a `Dockerfile` and `docker-compose.yml` (see
+[docs/docker.md](./docs/docker.md)) and runs on any Node.js host —
+Vercel, Railway, Hostinger, or your own VPS. A step-by-step managed
+deploy guide lives at
+**[klasify.tech/docs/deployment-hostinger](https://klasify.tech/docs/deployment-hostinger)**.
 
 ## Documentation
 
 Full self-host documentation — Supabase migrations, WhatsApp Business
 API config, and production deploy — lives at
-**[wacrm.tech/docs](https://wacrm.tech/docs)**
-(source: [ArnasDon/wacrm-site](https://github.com/ArnasDon/wacrm-site)).
+**[klasify.tech/docs](https://klasify.tech/docs)**.
 
 Key pages:
-- [Getting started](https://wacrm.tech/docs/getting-started)
-- [Supabase setup](https://wacrm.tech/docs/supabase-setup)
-- [WhatsApp setup](https://wacrm.tech/docs/whatsapp-setup)
-- [Environment variables](https://wacrm.tech/docs/environment-variables)
-- [Deploy on Hostinger](https://wacrm.tech/docs/deployment-hostinger)
-- [Architecture](https://wacrm.tech/docs/architecture)
-- [Troubleshooting](https://wacrm.tech/docs/troubleshooting)
+- [Getting started](https://klasify.tech/docs/getting-started)
+- [Supabase setup](https://klasify.tech/docs/supabase-setup)
+- [WhatsApp setup](https://klasify.tech/docs/whatsapp-setup)
+- [Environment variables](https://klasify.tech/docs/environment-variables)
+- [Deploy on Hostinger](https://klasify.tech/docs/deployment-hostinger)
+- [Architecture](https://klasify.tech/docs/architecture)
+- [Troubleshooting](https://klasify.tech/docs/troubleshooting)
 
 ## Stack
 
@@ -163,13 +123,10 @@ Key pages:
 
 ## Contributing
 
-This is a template, not a collaborative product — the expected flow is
-fork → customise → deploy, **not** upstream contribution. Bug reports
-and security issues are welcome; feature PRs often belong in your fork
-rather than here. Details in
+Bug reports and security issues are welcome — see
 [`CONTRIBUTING.md`](./CONTRIBUTING.md) and
 [`.github/SECURITY.md`](./.github/SECURITY.md).
 
 ## License
 
-[MIT](./LICENSE). Fork it, brand it, host it.
+[MIT](./LICENSE).

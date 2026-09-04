@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -13,7 +13,7 @@ export async function middleware(request: NextRequest) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           supabaseResponse = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
@@ -63,14 +63,41 @@ export async function middleware(request: NextRequest) {
       url.pathname = `/join/${encodeURIComponent(inviteToken)}`
       url.search = ''
     } else {
-      url.pathname = '/dashboard'
+      url.pathname = '/overview'
       url.search = ''
     }
     return withRefreshedCookies(NextResponse.redirect(url))
   }
 
-  // Protected pages - redirect to login if not authenticated
-  const protectedPaths = ['/dashboard', '/inbox', '/contacts', '/pipelines', '/broadcasts', '/automations', '/settings']
+  // Protected pages - redirect to login if not authenticated. Kept in
+  // sync with the institute-first IA (Phase 1): every dashboard-group
+  // page is listed so unauthenticated visitors bounce to /login before
+  // React mounts instead of flashing the client-side auth gate.
+  // NOTE: /join/[token] is deliberately NOT listed — invite redemption
+  // must stay reachable for signed-out invitees.
+  const protectedPaths = [
+    '/dashboard', // legacy CRM dashboard (compatibility route)
+    '/overview',
+    '/inbox',
+    '/contacts',
+    '/pipelines',
+    '/broadcasts',
+    '/automations',
+    '/flows',
+    '/settings',
+    '/notifications',
+    '/coaching-catalog',
+    '/admissions',
+    '/students',
+    '/attendance',
+    '/schedule',
+    '/exams',
+    '/follow-ups',
+    '/follow-up-queue',
+    '/automation-settings',
+    '/agents',
+    '/copilot',
+  ]
   if (!user && protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'

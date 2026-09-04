@@ -2,7 +2,7 @@
   "name": "klasify",
   "version": "1.0.0",
   "private": true,
-  "description": "AI WhatsApp Receptionist for Coaching Centers — lead capture, auto-reply, sales pipeline, and follow-up automation.",
+  "description": "Klasify — the operating system for coaching and tutoring institutes: admissions, batches, attendance, fees, exams, timetable, communication and automation, with WhatsApp as a built-in channel.",
   "license": "MIT",
   "author": "Iliash",
   "homepage": "https://github.com/Swin441/klasify",
@@ -14,15 +14,20 @@
     "url": "https://github.com/Swin441/klasify/issues"
   },
   "keywords": [
-    "crm",
+    "coaching",
+    "institute",
+    "tutoring",
+    "education",
+    "admissions",
+    "attendance",
+    "fees",
+    "exams",
     "whatsapp",
     "whatsapp-business-api",
     "nextjs",
     "supabase",
     "automation",
-    "broadcast",
-    "self-hosted",
-    "template"
+    "self-hosted"
   ],
   "engines": {
     "node": ">=20.0.0"
