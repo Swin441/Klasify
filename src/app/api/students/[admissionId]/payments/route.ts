@@ -46,7 +46,46 @@ export async function GET(
     const { admissionId } = await params
 
     const payments = await listStudentPayments(supabase, accountId, admissionId)
-    return NextResponse.json({ payments })
+
+    // Phase 2A Step 3: attach installment allocations for payment history
+    // and receipts. Additive, backward-compatible field — the service's
+    // listStudentPayments shape is untouched.
+    const paymentIds = payments.map((payment) => payment.id)
+    const allocationsByPayment = new Map<
+      string,
+      { installment_number: number; amount: number }[]
+    >()
+    if (paymentIds.length > 0) {
+      const { data: allocationRows } = await supabase
+        .from('payment_allocations')
+        .select('payment_id, amount, fee_installments(installment_number)')
+        .eq('account_id', accountId)
+        .in('payment_id', paymentIds)
+      for (const row of (allocationRows ?? []) as Array<{
+        payment_id: string
+        amount: number | string
+        fee_installments:
+          | { installment_number: number }
+          | { installment_number: number }[]
+          | null
+      }>) {
+        const embed = row.fee_installments
+        const installmentNumber = Array.isArray(embed)
+          ? embed[0]?.installment_number
+          : embed?.installment_number
+        if (installmentNumber === undefined || installmentNumber === null) continue
+        const list = allocationsByPayment.get(row.payment_id) ?? []
+        list.push({ installment_number: Number(installmentNumber), amount: Number(row.amount) })
+        allocationsByPayment.set(row.payment_id, list)
+      }
+    }
+    const paymentsWithAllocations = payments.map((payment) => ({
+      ...payment,
+      allocations: (allocationsByPayment.get(payment.id) ?? []).sort(
+        (a, b) => a.installment_number - b.installment_number,
+      ),
+    }))
+    return NextResponse.json({ payments: paymentsWithAllocations })
   } catch (error) {
     return handleError(error)
   }

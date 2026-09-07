@@ -38,6 +38,7 @@ import {
 } from '@/lib/smart-followups/ui';
 import { formatCurrency } from '@/lib/currency';
 import { formatAdmissionDate } from '@/lib/admissions/ui';
+import { getNextDueInstallment } from '@/lib/fees/installments-ui';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { PaymentStatusBadge } from '@/components/admissions/admission-status-badge';
@@ -69,6 +70,12 @@ export function Student360Overview({
   const [error, setError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const requestRef = useRef(0);
+  const feePlanRequestRef = useRef(0);
+  const [feePlan, setFeePlan] = useState<{
+    installmentCount: number;
+    nextDue: { installment_number: number; amount: number; due_date: string } | null;
+    unallocatedPaid: number;
+  } | null>(null);
 
   useEffect(() => {
     setOverview(null);
@@ -99,6 +106,57 @@ export function Student360Overview({
         );
       } finally {
         if (requestRef.current === requestId) setLoading(false);
+      }
+    })();
+  }, [admissionId, retryNonce]);
+
+  // Phase 2A: installment plan summary for the fee card. Client-side fetch of
+  // the existing account-scoped API; failures degrade to "no plan info" and
+  // never affect the overview snapshot itself.
+  useEffect(() => {
+    setFeePlan(null);
+    if (!admissionId) return;
+    const requestId = ++feePlanRequestRef.current;
+    (async () => {
+      try {
+        const resp = await fetch(
+          `/api/students/${encodeURIComponent(admissionId)}/installments`,
+        );
+        const body = (await resp.json().catch(() => null)) as
+          | {
+              plan?: {
+                installments: {
+                  status: string;
+                  due_date: string;
+                  remaining: number;
+                  installment_number: number;
+                }[];
+                unallocated_paid: number;
+              };
+              error?: string;
+            }
+          | null;
+        if (feePlanRequestRef.current !== requestId) return;
+        const installments = body?.plan?.installments;
+        if (!resp.ok || !installments || installments.length === 0) {
+          setFeePlan(null);
+          return;
+        }
+        const nextDue = getNextDueInstallment(installments);
+        setFeePlan({
+          installmentCount: installments.length,
+          nextDue: nextDue
+            ? {
+                installment_number: nextDue.installment_number,
+                amount: nextDue.remaining,
+                due_date: nextDue.due_date,
+              }
+            : null,
+          unallocatedPaid: body?.plan?.unallocated_paid ?? 0,
+        });
+      } catch {
+        if (feePlanRequestRef.current !== requestId) return;
+        setFeePlan(null);
       }
     })();
   }, [admissionId, retryNonce]);
@@ -139,7 +197,7 @@ export function Student360Overview({
   return (
     <div className="flex flex-col gap-4">
       <IdentityHeader overview={overview} />
-      <MetricRow overview={overview} currency={defaultCurrency} />
+      <MetricRow overview={overview} currency={defaultCurrency} feePlan={feePlan}/>
       {overview.attention.length > 0 ? (
         <AttentionPanel items={overview.attention} />
       ) : null}
@@ -299,9 +357,15 @@ function IdentityHeader({ overview }: { overview: StudentOverview }) {
 function MetricRow({
   overview,
   currency,
+  feePlan,
 }: {
   overview: StudentOverview;
   currency: string;
+  feePlan: {
+    installmentCount: number;
+    nextDue: { installment_number: number; amount: number; due_date: string } | null;
+    unallocatedPaid: number;
+  } | null;
 }) {
   const a = overview.attendance;
   const f = overview.fees;
@@ -343,7 +407,13 @@ function MetricRow({
       <MetricCard
         icon={<IndianRupee className="size-3.5 text-emerald-500" />}
         title="Fees"
-        context={f.outstanding > 0 ? 'Outstanding' : 'Settled'}
+        context={
+          feePlan
+            ? `${feePlan.installmentCount} installments`
+            : f.outstanding > 0
+              ? 'Outstanding'
+              : 'Settled'
+        }
       >
         <p
           className={`text-xl font-semibold leading-none ${
@@ -357,6 +427,17 @@ function MetricRow({
         <p className="mt-1 text-[11px] text-muted-foreground">
           {formatCurrency(f.totalPaid, currency)} paid
         </p>
+        {feePlan?.nextDue ? (
+          <p className="mt-1 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+            Next: {formatCurrency(feePlan.nextDue.amount, currency)} due{' '}
+            {formatAdmissionDate(feePlan.nextDue.due_date)}
+          </p>
+        ) : null}
+        {feePlan && feePlan.unallocatedPaid > 0 ? (
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            + {formatCurrency(feePlan.unallocatedPaid, currency)} unallocated
+          </p>
+        ) : null}
       </MetricCard>
 
       <MetricCard

@@ -22,7 +22,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BadgeCheck,
+  CalendarDays,
   Loader2,
+  Receipt,
   RotateCcw,
   SearchX,
   TriangleAlert,
@@ -46,6 +48,18 @@ import {
 import { PAYMENT_METHODS_LIST } from '@/lib/fees/validation';
 import type { PaymentMethod } from '@/lib/fees/validation';
 import { formatCurrency } from '@/lib/currency';
+import {
+  INSTALLMENT_STATUS_META,
+  getInstallmentDisplayStatus,
+  getNextDueInstallment,
+} from '@/lib/fees/installments-ui';
+import type {
+  InstallmentPlan,
+  InstallmentWithRemaining,
+} from '@/lib/fees/installments-service';
+import { CreateInstallmentPlanSheet } from '@/components/fees/create-installment-plan-sheet';
+import { RecordInstallmentPaymentSheet } from '@/components/fees/record-installment-payment-sheet';
+import { PaymentReceiptDialog } from '@/components/fees/payment-receipt-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,6 +73,10 @@ import {
 
 const SELECT_CLASS =
   'h-9 rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60';
+
+type PaymentRowWithAllocations = PaymentRow & {
+  allocations?: { installment_number: number; amount: number }[];
+};
 
 interface StudentFeesDrawerProps {
   open: boolean;
@@ -98,12 +116,18 @@ export function StudentFeesDrawer({
   defaultCurrency,
 }: StudentFeesDrawerProps) {
   const [summary, setSummary] = useState<StudentFeeSummary | null>(null);
-  const [payments, setPayments] = useState<PaymentRow[]>([]);
+  const [payments, setPayments] = useState<PaymentRowWithAllocations[]>([]);
+  const [plan, setPlan] = useState<InstallmentPlan | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   // Guards against out-of-order responses when switching students fast.
   const requestRef = useRef(0);
+
+  // Installment UI state.
+  const [createPlanOpen, setCreatePlanOpen] = useState(false);
+  const [paymentSheetOpen, setPaymentSheetOpen] = useState(false);
+  const [receiptPayment, setReceiptPayment] = useState<PaymentRowWithAllocations | null>(null);
 
   // Record-payment form state.
   const [amount, setAmount] = useState('');
@@ -122,15 +146,19 @@ export function StudentFeesDrawer({
     setLoading(true);
     setError(null);
     try {
-      const [summaryResp, paymentsResp] = await Promise.all([
+      const [summaryResp, paymentsResp, planResp] = await Promise.all([
         fetch(`/api/students/${encodeURIComponent(admissionId)}/fees`),
         fetch(`/api/students/${encodeURIComponent(admissionId)}/payments`),
+        fetch(`/api/students/${encodeURIComponent(admissionId)}/installments`),
       ]);
       const summaryBody = (await summaryResp.json().catch(() => null)) as
         | { summary?: StudentFeeSummary; error?: string }
         | null;
       const paymentsBody = (await paymentsResp.json().catch(() => null)) as
-        | { payments?: PaymentRow[]; error?: string }
+        | { payments?: PaymentRowWithAllocations[]; error?: string }
+        | null;
+      const planBody = (await planResp.json().catch(() => null)) as
+        | { plan?: InstallmentPlan; error?: string }
         | null;
       if (requestRef.current !== requestId) return;
       if (!summaryResp.ok || !summaryBody?.summary) {
@@ -147,6 +175,7 @@ export function StudentFeesDrawer({
       }
       setSummary(summaryBody.summary);
       setPayments(paymentsBody?.payments ?? []);
+      setPlan(planBody?.plan ?? null);
       setError(null);
     } catch (err) {
       if (requestRef.current !== requestId) return;
@@ -163,6 +192,7 @@ export function StudentFeesDrawer({
     // never flash while the new request is in flight.
     setSummary(null);
     setPayments([]);
+    setPlan(null);
     setError(null);
     setFormError(null);
     if (!open || !admissionId) {
@@ -314,10 +344,92 @@ export function StudentFeesDrawer({
                 )}
               </p>
 
+              {/* INSTALLMENT PLAN */}
+              {plan && plan.installments.length > 0 ? (
+                <section className="rounded-xl border border-border bg-card p-3">
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">
+                      Installment plan
+                    </h3>
+                    <span className="text-xs text-muted-foreground">
+                      {plan.installments.length}{' '}
+                      {plan.installments.length === 1 ? 'installment' : 'installments'}
+                    </span>
+                  </div>
+                  <ul className="space-y-2">
+                    {plan.installments.map((installment) => {
+                      const displayStatus = getInstallmentDisplayStatus({
+                        status: installment.status,
+                        due_date: installment.due_date,
+                      });
+                      const meta = INSTALLMENT_STATUS_META[displayStatus];
+                      return (
+                        <li
+                          key={installment.id}
+                          className="rounded-lg border border-border px-3 py-2"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-medium">
+                              Installment {installment.installment_number}
+                            </span>
+                            <Badge variant="outline" className={meta.badgeClass}>
+                              {meta.label}
+                            </Badge>
+                          </div>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {formatCurrency(installment.amount, currency)} · due{' '}
+                            {formatAdmissionDate(installment.due_date)}
+                          </p>
+                          <p className="mt-0.5 text-xs">
+                            Paid {formatCurrency(installment.amount_paid, currency)} · Remaining{' '}
+                            {formatCurrency(installment.remaining, currency)}
+                          </p>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {plan.unallocated_paid > 0 ? (
+                    <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+                      Unallocated payments: {formatCurrency(plan.unallocated_paid, currency)} —
+                      recorded before the plan and not assigned to any installment.
+                    </p>
+                  ) : null}
+                </section>
+              ) : canEdit ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => setCreatePlanOpen(true)}
+                >
+                  <CalendarDays className="mr-1.5 size-4" />
+                  Create installment plan
+                </Button>
+              ) : null}
+
               {/* RECORD PAYMENT */}
               {canEdit &&
               !isFullyPaid &&
               summary.admission_status === 'admitted' ? (
+                plan && plan.installments.length > 0 ? (
+                  <section className="rounded-xl border border-border bg-card p-3">
+                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">
+                      Record a payment
+                    </h3>
+                    <p className="mb-3 text-xs text-muted-foreground">
+                      Payments are allocated across the installment plan — the split is
+                      suggested FIFO and fully adjustable before confirming.
+                    </p>
+                    <Button
+                      type="button"
+                      className="w-full"
+                      onClick={() => setPaymentSheetOpen(true)}
+                    >
+                      Record installment payment
+                    </Button>
+                  </section>
+                ) : (
                 <section className="rounded-xl border border-border bg-card p-3">
                   <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">
                     Record a payment
@@ -413,6 +525,7 @@ export function StudentFeesDrawer({
                     </Button>
                   </div>
                 </section>
+                )
               ) : null}
 
               {!canEdit ? (
@@ -437,38 +550,137 @@ export function StudentFeesDrawer({
                   </div>
                 ) : (
                   <ul className="space-y-2">
-                    {sortPaymentsDesc(payments).map((row) => (
-                      <li
-                        key={row.id}
-                        className="flex items-start justify-between gap-2 rounded-lg border border-border px-3 py-2"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium">
-                            {formatCurrency(row.amount, currency)}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {formatAdmissionDate(row.payment_date)}
-                            {row.reference_number
-                              ? ` · ${row.reference_number}`
-                              : ''}
-                          </p>
-                        </div>
-                        <Badge
-                          variant="outline"
-                          className={paymentMethodBadgeClass(
-                            row.payment_method,
-                          )}
+                    {sortPaymentsDesc(payments).map((row) => {
+                      const rowAllocations = row.allocations ?? [];
+                      return (
+                        <li
+                          key={row.id}
+                          className="flex items-start justify-between gap-2 rounded-lg border border-border px-3 py-2"
                         >
-                          {paymentMethodLabel(row.payment_method)}
-                        </Badge>
-                      </li>
-                    ))}
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium">
+                              {formatCurrency(row.amount, currency)}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {formatAdmissionDate(row.payment_date)}
+                              {row.reference_number
+                                ? ` · ${row.reference_number}`
+                                : ''}
+                            </p>
+                            {plan && plan.installments.length > 0 ? (
+                              rowAllocations.length > 0 ? (
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                  Allocated:{' '}
+                                  {rowAllocations
+                                    .map(
+                                      (allocation) =>
+                                        `#${allocation.installment_number} ${formatCurrency(allocation.amount, currency)}`,
+                                    )
+                                    .join(', ')}
+                                </p>
+                              ) : (
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                  Unallocated / legacy payment
+                                </p>
+                              )
+                            ) : null}
+                          </div>
+                          <div className="flex shrink-0 flex-col items-end gap-1">
+                            <Badge
+                              variant="outline"
+                              className={paymentMethodBadgeClass(
+                                row.payment_method,
+                              )}
+                            >
+                              {paymentMethodLabel(row.payment_method)}
+                            </Badge>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 px-2 text-xs text-muted-foreground"
+                              onClick={() => setReceiptPayment(row)}
+                            >
+                              <Receipt className="mr-1 size-3.5" />
+                              Receipt
+                            </Button>
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </section>
             </>
           ) : null}
         </div>
+
+        {admission ? (
+          <CreateInstallmentPlanSheet
+            admissionId={admission.id}
+            studentName={admission.contact?.name ?? 'Student'}
+            totalFee={Number(admission.total_fee) || 0}
+            open={createPlanOpen}
+            onOpenChange={setCreatePlanOpen}
+            onCreated={() => {
+              setCreatePlanOpen(false);
+              void loadLedger();
+            }}
+          />
+        ) : null}
+        {admission && plan ? (
+          <RecordInstallmentPaymentSheet
+            admissionId={admission.id}
+            studentName={admission.contact?.name ?? 'Student'}
+            installments={plan.installments.map((installment) => ({
+              id: installment.id,
+              installment_number: installment.installment_number,
+              amount: installment.amount,
+              amount_paid: installment.amount_paid,
+              remaining: installment.remaining,
+              due_date: installment.due_date,
+              status: installment.status,
+            }))}
+            open={paymentSheetOpen}
+            onOpenChange={setPaymentSheetOpen}
+            onRecorded={() => {
+              setPaymentSheetOpen(false);
+              void loadLedger();
+            }}
+          />
+        ) : null}
+        <PaymentReceiptDialog
+          open={receiptPayment !== null}
+          onOpenChange={(next) => {
+            if (!next) setReceiptPayment(null);
+          }}
+          instituteName="Klasify"
+          studentName={admission?.contact?.name ?? 'Student'}
+          batchName={admission?.batch?.name ?? null}
+          admissionCode={receiptPayment ? receiptPayment.id.slice(0, 8).toUpperCase() : null}
+          payment={
+            receiptPayment
+              ? {
+                  amount: receiptPayment.amount,
+                  payment_date: receiptPayment.payment_date,
+                  payment_method: receiptPayment.payment_method,
+                  reference_number: receiptPayment.reference_number,
+                  notes: receiptPayment.notes,
+                }
+              : null
+          }
+          allocations={
+            receiptPayment &&
+            receiptPayment.allocations &&
+            receiptPayment.allocations.length > 0
+              ? receiptPayment.allocations.map((allocation) => ({
+                  installment_number: allocation.installment_number,
+                  amount: allocation.amount,
+                }))
+              : null
+          }
+          outstanding={summary?.outstanding ?? null}
+        />
       </SheetContent>
     </Sheet>
   );

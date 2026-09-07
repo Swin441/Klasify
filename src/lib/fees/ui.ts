@@ -51,9 +51,9 @@ export function paymentMethodBadgeClass(method: unknown): string {
  * array; the input is never mutated. The service already orders, this
  * is the client-side safety net after any local state juggling.
  */
-export function sortPaymentsDesc(
-  rows: readonly PaymentRow[],
-): PaymentRow[] {
+export function sortPaymentsDesc<T extends PaymentRow>(
+  rows: readonly T[],
+): T[] {
   return [...rows].sort((a, b) => {
     if (a.payment_date !== b.payment_date) {
       return a.payment_date < b.payment_date ? 1 : -1;
