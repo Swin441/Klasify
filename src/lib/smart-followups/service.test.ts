@@ -188,13 +188,14 @@ beforeEach(() => {
 // ------------------------------------------------------------
 
 describe('listAutomationRules', () => {
-  it('seeds the five defaults once and returns canonical order', async () => {
+  it('seeds the six defaults once and returns canonical order', async () => {
     const seeded = [
       ruleRow({ rule_key: 'attendance_absent', threshold: null }),
       ruleRow({ rule_key: 'low_attendance' }),
       ruleRow({ rule_key: 'fee_outstanding', threshold: null }),
       ruleRow({ rule_key: 'admission_welcome', threshold: null }),
       ruleRow({ rule_key: 'exam_result', threshold: null }),
+      ruleRow({ rule_key: 'installment_reminder', threshold: 3 }),
     ];
     const db = makeDb({
       automation_rules: [ok([]), ok(seeded)],
@@ -209,13 +210,18 @@ describe('listAutomationRules', () => {
       'fee_outstanding',
       'admission_welcome',
       'exam_result',
+      'installment_reminder',
     ]);
     const upserts = db.ops('upsert', 'automation_rules');
     expect(upserts).toHaveLength(1);
     const payload = upserts[0].payload as Array<Record<string, unknown>>;
-    expect(payload).toHaveLength(5);
+    expect(payload).toHaveLength(6);
     const low = payload.find((p) => p['rule_key'] === 'low_attendance');
     expect(low?.['threshold']).toBe(75);
+    const installment = payload.find(
+      (p) => p['rule_key'] === 'installment_reminder',
+    );
+    expect(installment?.['threshold']).toBe(3);
     expect(db.eqs('account_id', ACCOUNT, 'automation_rules')).toBe(true);
   });
 
@@ -226,6 +232,7 @@ describe('listAutomationRules', () => {
       ruleRow({ rule_key: 'fee_outstanding', threshold: null }),
       ruleRow({ rule_key: 'admission_welcome', threshold: null }),
       ruleRow({ rule_key: 'exam_result', threshold: null }),
+      ruleRow({ rule_key: 'installment_reminder', threshold: 3 }),
     ];
     const db = makeDb({ automation_rules: ok(existing) });
 
@@ -252,7 +259,7 @@ describe('updateAutomationRule', () => {
     expect(updates[0].payload).toEqual({ enabled: false });
   });
 
-  it('rejects a threshold on any rule other than low_attendance', async () => {
+  it('rejects a threshold on rules that do not support one', async () => {
     const db = makeDb({
       automation_rules: ok(
         ruleRow({ id: 'r1', rule_key: 'fee_outstanding', threshold: null }),
@@ -262,6 +269,37 @@ describe('updateAutomationRule', () => {
     await expect(
       updateAutomationRule(db.client, ACCOUNT, RULE_ID, { threshold: 50 }),
     ).rejects.toThrow(SmartFollowUpsValidationError);
+  });
+
+  it('accepts and persists a threshold on installment_reminder (Phase 2B)', async () => {
+    const current = ruleRow({
+      id: 'r2',
+      rule_key: 'installment_reminder',
+      threshold: 3,
+    });
+    const updated = { ...current, threshold: 7 };
+    const db = makeDb({ automation_rules: [ok(current), ok(updated)] });
+
+    const result = await updateAutomationRule(db.client, ACCOUNT, RULE_ID, {
+      threshold: 7,
+    });
+
+    expect(result.threshold).toBe(7);
+    const updates = db.ops('update', 'automation_rules');
+    expect(updates).toHaveLength(1);
+    expect(updates[0].payload).toEqual({ threshold: 7 });
+  });
+
+  it('rejects out-of-range thresholds for installment_reminder before the DB', async () => {
+    const db = makeDb({});
+
+    await expect(
+      updateAutomationRule(db.client, ACCOUNT, RULE_ID, { threshold: 0 }),
+    ).rejects.toThrow(SmartFollowUpsValidationError);
+    await expect(
+      updateAutomationRule(db.client, ACCOUNT, RULE_ID, { threshold: 100 }),
+    ).rejects.toThrow(SmartFollowUpsValidationError);
+    expect(db.calls).toHaveLength(0);
   });
 
   it('404s a foreign or unknown rule instead of leaking it (#5, #29)', async () => {

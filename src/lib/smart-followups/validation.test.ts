@@ -12,6 +12,7 @@ import {
   isFollowUpActionStatus,
   isRuleKey,
   normalizeRulePatch,
+  usesThreshold,
   validateFollowUpId,
   validateFollowUpStatusInput,
   validateQueueStatusFilter,
@@ -23,14 +24,15 @@ const UUID = '11111111-1111-4111-8111-111111111111';
 const OTHER_UUID = '22222222-2222-4222-8222-222222222222';
 
 describe('trigger vocabulary', () => {
-  it('exposes exactly the five MVP triggers', () => {
-    expect(RULE_KEYS_LIST).toHaveLength(5);
+  it('exposes the five Phase 10 MVP triggers plus installment_reminder', () => {
+    expect(RULE_KEYS_LIST).toHaveLength(6);
     expect([...RULE_KEYS_LIST]).toEqual([
       'attendance_absent',
       'low_attendance',
       'fee_outstanding',
       'admission_welcome',
       'exam_result',
+      'installment_reminder',
     ]);
   });
 
@@ -38,7 +40,9 @@ describe('trigger vocabulary', () => {
     for (const key of RULE_KEYS_LIST) {
       expect(isRuleKey(key)).toBe(true);
     }
+    expect(isRuleKey('installment_reminder')).toBe(true);
     expect(isRuleKey('keyword_reply')).toBe(false);
+    expect(isRuleKey('installment_overdue')).toBe(false);
     expect(isRuleKey(undefined)).toBe(false);
     expect(isRuleKey(42)).toBe(false);
   });
@@ -75,6 +79,31 @@ describe('threshold validation', () => {
     expect(validateThresholdValue('abc')).toMatch(/whole number/);
     expect(validateThresholdValue('')).toMatch(/whole number/);
     expect(validateThresholdValue(null)).toMatch(/whole number/);
+  });
+
+  // Phase 2B: installment_reminder stores 'days before due' in the SAME
+  // whole-number 1..99 column, so it inherits exactly these bounds.
+  it('applies the same bounds to the installment days-before-due value', () => {
+    expect(validateThresholdValue(1)).toBeNull();
+    expect(validateThresholdValue(99)).toBeNull();
+    expect(validateThresholdValue(0)).toMatch(/between 1 and 99/);
+    expect(validateThresholdValue(150)).toMatch(/between 1 and 99/);
+    expect(validateThresholdValue(3.5)).toMatch(/whole number/);
+  });
+});
+
+describe('threshold-supporting rule keys (Phase 2B)', () => {
+  it('accepts threshold on low_attendance and installment_reminder only', () => {
+    expect(usesThreshold('low_attendance')).toBe(true);
+    expect(usesThreshold('installment_reminder')).toBe(true);
+
+    expect(usesThreshold('attendance_absent')).toBe(false);
+    expect(usesThreshold('fee_outstanding')).toBe(false);
+    expect(usesThreshold('admission_welcome')).toBe(false);
+    expect(usesThreshold('exam_result')).toBe(false);
+    expect(usesThreshold('unknown_key')).toBe(false);
+    expect(usesThreshold(null)).toBe(false);
+    expect(usesThreshold(42)).toBe(false);
   });
 });
 

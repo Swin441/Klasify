@@ -11,7 +11,7 @@
 // the automation APIs already scoped to the authenticated account.
 // ============================================================
 
-import type { FollowUpStatus, RuleKey } from './validation';
+import { AI_ACTION_TRIGGER_TYPE, type FollowUpStatus, type RuleKey } from './validation';
 
 // ------------------------------------------------------------
 // Trigger labels
@@ -23,10 +23,16 @@ const TRIGGER_LABELS: Record<RuleKey, string> = {
   fee_outstanding: 'Fee outstanding reminder',
   admission_welcome: 'New admission welcome',
   exam_result: 'Exam result notification',
+  installment_reminder: 'Installment payment reminder',
 };
 
 /** Human label for a trigger type; unknown values fall back safely. */
 export function triggerLabel(ruleKey: unknown): string {
+  // Phase 13: approved AI action plans land in the same queue with
+  // their own reserved trigger_type (not an automation rule).
+  if (ruleKey === AI_ACTION_TRIGGER_TYPE) {
+    return 'AI action plan';
+  }
   if (
     typeof ruleKey === 'string' &&
     ruleKey in TRIGGER_LABELS
@@ -43,6 +49,7 @@ const TRIGGER_DESCRIPTIONS: Record<RuleKey, string> = {
   fee_outstanding: 'When a student has outstanding fees after a payment change',
   admission_welcome: 'When a new student is admitted',
   exam_result: 'When exam results are saved',
+  installment_reminder: 'When an installment payment is due soon or overdue',
 };
 
 export function describeTrigger(ruleKey: unknown): string {

@@ -29,17 +29,26 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message';
-import { resolveStudentConversation } from '@/lib/communications/service';
+import {
+  resolveStudentConversation,
+  resolveStudentName,
+} from '@/lib/communications/service';
 import { isValidUuid } from '../deals/validation';
 import {
   normalizeRulePatch,
   validateFollowUpId,
   validateFollowUpStatusInput,
   validateRuleId,
+  usesThreshold,
   RULE_KEYS_LIST,
+  AI_ACTION_TRIGGER_TYPE,
   type FollowUpActionStatus,
   type RuleKey,
 } from './validation';
+import {
+  resolveInstallmentReminderTemplateParams,
+  type InstallmentReminderContext,
+} from './installment-template-params';
 
 /** Local alias so queue code reads consistently with its own domain. */
 function isValidQueueUuid(value: unknown): boolean {
@@ -130,9 +139,13 @@ export interface FollowUpQueueEntry extends AutomationFollowUpRow {
 }
 
 /**
- * The five MVP automations, in canonical UI order. Every account gets
- * these seeded lazily by ensureDefaultRules() — no backfill migration,
- * no settings page rendering against an empty account.
+ * The MVP automations, in canonical UI order, plus the Phase 2B
+ * installment_reminder configuration surface. Every account gets these
+ * seeded lazily by ensureDefaultRules() — no backfill migration, no
+ * settings page rendering against an empty account. The seeded
+ * installment threshold (3) is plain configuration data today; the
+ * date-state evaluator that interprets it as "days before due date"
+ * is a later Phase 2B step and is not wired to any event yet.
  */
 const DEFAULT_RULE_SEED: Array<{
   rule_key: RuleKey;
@@ -144,6 +157,11 @@ const DEFAULT_RULE_SEED: Array<{
   { rule_key: 'fee_outstanding', name: 'Fee outstanding reminder' },
   { rule_key: 'admission_welcome', name: 'New admission welcome' },
   { rule_key: 'exam_result', name: 'Exam result notification' },
+  {
+    rule_key: 'installment_reminder',
+    name: 'Installment payment reminder',
+    threshold: 3,
+  },
 ];
 
 // ------------------------------------------------------------
@@ -241,7 +259,9 @@ export async function getAutomationRuleOrThrow(
 /**
  * Update one rule's configuration. Enforced beyond shape validation:
  *   - the rule must belong to the caller's account (404 otherwise),
- *   - `threshold` only applies to the low_attendance rule,
+ *   - `threshold` only applies to rules that support it
+ *     (low_attendance percentage floor, installment_reminder
+ *     days-before-due),
  *   - a configured template must exist inside the SAME account
  *     (message_templates are RLS-scoped, but we check explicitly so
  *     the client gets a clean 404 instead of an FK failure).
@@ -262,9 +282,9 @@ export async function updateAutomationRule(
 
   if (patch.threshold !== undefined && patch.threshold !== null) {
     // normalizeRulePatch already range-checked; the per-rule gate is here.
-    if (rule.rule_key !== 'low_attendance') {
+    if (!usesThreshold(rule.rule_key)) {
       throw new SmartFollowUpsValidationError(
-        'threshold only applies to the low attendance alert',
+        'threshold is not configurable for this rule',
       );
     }
   }
@@ -747,7 +767,7 @@ export async function runRuleForAdmission(
   if (rule.template_id) {
     const { data: templateData, error: tplErr } = await db
       .from('message_templates')
-      .select('id, name, language')
+      .select('id, name, language, body_text')
       .eq('id', rule.template_id)
       .eq('account_id', accountId)
       .maybeSingle();
@@ -756,6 +776,7 @@ export async function runRuleForAdmission(
       id: string;
       name: string;
       language: string | null;
+      body_text: string | null;
     } | null) ?? null;
 
     if (!template) {
@@ -770,12 +791,51 @@ export async function runRuleForAdmission(
           userId,
           input.admissionId,
         );
+
+        // Resolve positional WhatsApp template parameters. Only the
+        // installment_reminder rule supports variable templates (Phase 2B
+        // Step 4); every other rule keeps its existing no-variable
+        // behavior — params stays undefined and the send path omits the
+        // body component entirely.
+        let templateParams: string[] | undefined;
+        if (input.ruleKey === 'installment_reminder' && template.body_text) {
+          // Trusted student display name — resolved server-side from the
+          // account-scoped contact, never from client input.
+          const studentName = await resolveStudentName(
+            db,
+            accountId,
+            input.admissionId,
+          );
+          const ctx = baseContext as Record<string, unknown>;
+          const templateContext: InstallmentReminderContext = {
+            student_name: studentName,
+            installment_number: Number(ctx['installment_number']),
+            installment_amount: Number(ctx['amount']),
+            amount_paid: Number(ctx['amount_paid']),
+            amount_remaining: Number(ctx['remaining_amount']),
+            due_date: String(ctx['due_date']),
+            days_until_due: Number(ctx['days_until_due']),
+            days_overdue: Number(ctx['days_overdue']),
+            reminder_state:
+              (ctx['reminder_state'] as InstallmentReminderContext['reminder_state']) ??
+              null,
+          };
+          // Resolution failures throw InstallmentTemplateParamsError —
+          // caught below as a send failure; the follow-up is preserved
+          // and an actionable error is recorded (never a malformed send).
+          templateParams = resolveInstallmentReminderTemplateParams(
+            templateContext,
+            template.body_text,
+          );
+        }
+
         const sent = await sendMessageToConversation(db, accountId, {
           conversationId,
           messageType: 'template',
           contentText: null,
           templateName: template.name,
           templateLanguage: template.language ?? 'en_US',
+          templateParams,
         });
         messageStatus = 'sent';
         providerMessageId = sent.whatsappMessageId ?? sent.messageId;
@@ -787,6 +847,11 @@ export async function runRuleForAdmission(
       } catch (error) {
         // A failed send NEVER fails the follow-up — staff still act on
         // it; the failure is visible in the queue and execution log.
+        // This catch ALSO covers template-parameter resolution failures
+        // (InstallmentTemplateParamsError) — missing/unsupported
+        // variables fail the send cleanly; the follow-up is preserved
+        // and an actionable error is recorded instead of sending a
+        // malformed WhatsApp request.
         messageStatus = 'failed';
         errorMessage =
           error instanceof Error ? error.message : 'WhatsApp send failed';
@@ -824,4 +889,121 @@ export async function runRuleForAdmission(
 
   return { outcome: 'created', followUpId, messageStatus };
 }
+
+// ------------------------------------------------------------
+// Manual follow-up creation — Phase 13 AI actions
+// ------------------------------------------------------------
+
+/** Input for createFollowUpForAdmission(). */
+export interface CreateManualFollowUpInput {
+  /** Admission id (UUID) this follow-up is attached to. Re-checked
+   *  for ownership against the caller's account inside the function. */
+  admissionId: string;
+  /** Human work-item headline (<= 200 chars, mirrors the DB CHECK). */
+  title: string;
+  description?: string | null;
+  /** Optional deadline (ISO timestamp) stored as due_at. */
+  dueAt?: string | null;
+  /** Structured context rendered by the queue UI (may include plan id). */
+  context?: Record<string, unknown>;
+}
+
+export type CreateManualFollowUpOutcome =
+  | { outcome: 'created'; followUpId: string }
+  | { outcome: 'open_follow_up'; followUpId: string };
+
+/**
+ * Authoritative creation path for a STAFF/AI-initiated follow-up
+ * without an automation rule behind it (trigger_type='ai_action').
+ *
+ * Used by the Phase 13 approval executor so approved action plans land
+ * in the SAME queue every automation writes to — no parallel table,
+ * no direct INSERT from the ai-actions module.
+ *
+ * Guarantees:
+ *   - admission ownership re-verified against account_id here; a
+ *     foreign or unknown admission is a plain not-found error,
+ *   - CANCELLED admissions are never followed up on (business rule),
+ *   - at most one OPEN (pending) ai_action follow-up per admission:
+ *     an existing one is reused instead of piling up duplicates.
+ */
+export async function createFollowUpForAdmission(
+  db: SupabaseClient,
+  accountId: string,
+  userId: string,
+  input: CreateManualFollowUpInput,
+): Promise<CreateManualFollowUpOutcome> {
+  const trimmedTitle = typeof input.title === 'string' ? input.title.trim() : '';
+  if (!isValidQueueUuid(input.admissionId ?? '')) {
+    throw new SmartFollowUpsValidationError('admission ID is required');
+  }
+  if (trimmedTitle === '' || trimmedTitle.length > 200) {
+    throw new SmartFollowUpsValidationError(
+      'follow-up title must be 1-200 characters',
+    );
+  }
+  const description = input.description?.trim() || null;
+  if (description !== null && description.length > 1000) {
+    throw new SmartFollowUpsValidationError(
+      'follow-up description must be at most 1000 characters',
+    );
+  }
+
+  // Ownership + eligibility: cancelled students are out of scope.
+  const { data: admission, error: admErr } = await db
+    .from('admissions')
+    .select('id, status')
+    .eq('account_id', accountId)
+    .eq('id', input.admissionId)
+    .maybeSingle();
+  if (admErr) throwDbError('verify the admission');
+  const admissionRow = (admission as { id: string; status: string } | null);
+  if (!admissionRow) {
+    throw new SmartFollowUpsNotFoundError('Admission not found');
+  }
+  if (admissionRow.status === 'cancelled') {
+    throw new SmartFollowUpsValidationError(
+      'This student is cancelled and cannot be followed up',
+    );
+  }
+
+  // Soft dedupe: reuse an open ai_action follow-up instead of stacking.
+  const { data: openRows, error: openErr } = await db
+    .from('automation_follow_ups')
+    .select('id')
+    .eq('account_id', accountId)
+    .eq('trigger_type', AI_ACTION_TRIGGER_TYPE)
+    .eq('admission_id', input.admissionId)
+    .eq('status', 'pending')
+    .limit(1);
+  if (openErr) throwDbError('check for an open follow-up');
+  const open = ((openRows ?? []) as Array<Record<string, unknown>>)[0];
+  if (open) {
+    return { outcome: 'open_follow_up', followUpId: String(open['id']) };
+  }
+
+  const { data: followUp, error: fuErr } = await db
+    .from('automation_follow_ups')
+    .insert({
+      account_id: accountId,
+      automation_rule_id: null,
+      admission_id: input.admissionId,
+      trigger_type: AI_ACTION_TRIGGER_TYPE,
+      title: trimmedTitle.slice(0, 200),
+      description: description === null ? null : description.slice(0, 1000),
+      status: 'pending',
+      due_at: input.dueAt ?? null,
+      context: input.context ?? {},
+      created_by: userId,
+    })
+    .select('id')
+    .single();
+  if (fuErr) throwDbError('create the follow-up');
+
+  return {
+    outcome: 'created',
+    followUpId: String((followUp as Record<string, unknown>)['id']),
+  };
+}
+
 

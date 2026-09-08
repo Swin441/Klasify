@@ -4,10 +4,11 @@
 // Automation settings (/automation-settings) - Phase 10.
 //
 // One clean card per automation rule: enable/disable toggle, the
-// trigger description, the low-attendance threshold and an optional
+// trigger description, the threshold where the rule supports one
+// (low attendance % / installment days-before-due) and an optional
 // WhatsApp template selector (approved templates only, fetched under
 // RLS exactly like the inbox template picker). No drag-and-drop, no
-// workflow canvas - five fixed, high-value automations.
+// workflow canvas - the fixed smart-followups vocabulary.
 //
 // Writes go through PATCH /api/automation-rules/[id] ('agent' role);
 // viewers get a read-only view.
@@ -24,6 +25,7 @@ import {
 import { toast } from 'sonner';
 import type { AutomationRuleRow } from '@/lib/smart-followups/service';
 import { describeTrigger, triggerLabel } from '@/lib/smart-followups/ui';
+import { usesThreshold } from '@/lib/smart-followups/validation';
 import { useAuth } from '@/hooks/use-auth';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -57,13 +59,23 @@ interface RuleDraft {
   templateId: string; // '' = no template
 }
 
+/**
+ * Draft fallback for the threshold input when a rule's stored value is
+ * NULL (mirrors each rule's seeded default so the card never shows an
+ * empty or misleading number).
+ */
+const DEFAULT_DRAFT_THRESHOLD: Record<string, string> = {
+  low_attendance: '75',
+  installment_reminder: '3',
+};
+
 function draftFromRule(rule: AutomationRuleRow): RuleDraft {
   return {
     enabled: rule.enabled,
     threshold:
-      rule.rule_key === 'low_attendance' && rule.threshold != null
+      usesThreshold(rule.rule_key) && rule.threshold != null
         ? String(rule.threshold)
-        : '75',
+        : (DEFAULT_DRAFT_THRESHOLD[rule.rule_key] ?? '75'),
     templateId: rule.template_id ?? '',
   };
 }
@@ -248,9 +260,13 @@ export default function AutomationSettingsPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                  {rule.rule_key === 'low_attendance' ? (
+                  {usesThreshold(rule.rule_key) ? (
                     <div className="w-full sm:w-40">
-                      <Label htmlFor={`threshold-${rule.id}`}>Attendance below (%)</Label>
+                      <Label htmlFor={`threshold-${rule.id}`}>
+                        {rule.rule_key === 'installment_reminder'
+                          ? 'Days before due'
+                          : 'Attendance below (%)'}
+                      </Label>
                       <Input
                         id={`threshold-${rule.id}`}
                         type="number"
@@ -289,8 +305,9 @@ export default function AutomationSettingsPage() {
                       </SelectContent>
                     </Select>
                     <p className="mt-1 text-[11px] text-muted-foreground">
-                      Pick an approved template WITHOUT variables — Meta rejects
-                      variable templates sent without values.
+                      Approved template. For installment reminders, templates
+                      with {'{{1}}'}-{'{{9}}'} variables are supported and filled
+                      with installment data.
                     </p>
                   </div>
                   <Button

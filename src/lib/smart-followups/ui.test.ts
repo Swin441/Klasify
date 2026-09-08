@@ -23,6 +23,9 @@ describe('trigger labels (#35)', () => {
     expect(triggerLabel('fee_outstanding')).toBe('Fee outstanding reminder');
     expect(triggerLabel('admission_welcome')).toBe('New admission welcome');
     expect(triggerLabel('exam_result')).toBe('Exam result notification');
+    expect(triggerLabel('installment_reminder')).toBe(
+      'Installment payment reminder',
+    );
   });
 
   it('falls back safely for unknown values', () => {
@@ -38,6 +41,9 @@ describe('trigger descriptions', () => {
     expect(describeTrigger('fee_outstanding')).toMatch(/^When a student has outstanding fees/);
     expect(describeTrigger('admission_welcome')).toMatch(/^When a new student is admitted$/);
     expect(describeTrigger('exam_result')).toMatch(/^When exam results are saved$/);
+    expect(describeTrigger('installment_reminder')).toMatch(
+      /^When an installment payment is due soon or overdue$/,
+    );
   });
 
   it('falls back for unknown triggers', () => {

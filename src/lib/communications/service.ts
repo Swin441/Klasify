@@ -434,3 +434,30 @@ export async function resolveStudentConversation(
   return findOrCreateConversationId(db, accountId, userId, admission.contact_id);
 }
 
+/**
+ * Resolve the account-scoped student DISPLAY NAME for an admission —
+ * the same contact identity `resolveStudentConversation` uses to find
+ * the WhatsApp conversation. Exposed for the `installment_reminder`
+ * automation (Phase 2B Step 4) so its WhatsApp template can embed the
+ * student's name without ever trusting a client-supplied value.
+ *
+ * Returns null when the admission has no contact or the contact has no
+ * name — callers treat that as a missing-value signal (the template
+ * resolver rejects it rather than injecting a blank).
+ *
+ * A foreign or unknown admission throws the SAME not-found error as
+ * every other operation here.
+ */
+export async function resolveStudentName(
+  db: SupabaseClient,
+  accountId: string,
+  admissionId: string,
+): Promise<string | null> {
+  const admission = await getAdmissionContextOrThrow(
+    db,
+    accountId,
+    admissionId,
+  );
+  return admission.contact?.name ?? null;
+}
+

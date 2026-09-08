@@ -3,7 +3,8 @@
 //
 // Validates everything the Phase 10 automation domain accepts:
 //
-//   - the fixed MVP trigger vocabulary (five rule keys — this is a
+//   - the fixed trigger vocabulary — the Phase 10 MVP rule keys plus
+//     Phase 2B's installment_reminder configuration (still a
 //     deliberate product boundary, not a workflow engine),
 //   - automation-rule PATCH bodies (enabled flag, name, optional
 //     low-attendance threshold, optional WhatsApp template id),
@@ -29,9 +30,18 @@ export const RULE_KEYS = [
   'fee_outstanding',
   'admission_welcome',
   'exam_result',
+  'installment_reminder',
 ] as const;
 
 export type RuleKey = (typeof RULE_KEYS)[number];
+
+/**
+ * Reserved trigger_type for follow-ups created by approved AI action
+ * plans (Phase 13). Stored in automation_follow_ups.trigger_type so that
+ * AI-driven queue items render in the existing queue surface without a
+ * parallel follow-up system. Never matches an automation RuleKey.
+ */
+export const AI_ACTION_TRIGGER_TYPE = 'ai_action' as const;
 
 /** Read-only list, for tests and UI iteration. */
 export const RULE_KEYS_LIST: readonly RuleKey[] = RULE_KEYS;
@@ -40,6 +50,25 @@ export function isRuleKey(value: unknown): value is RuleKey {
   return (
     typeof value === 'string' &&
     (RULE_KEYS_LIST as readonly string[]).includes(value)
+  );
+}
+
+/**
+ * Rule keys whose configuration includes a numeric threshold. Both
+ * share the same whole-number 1..99 value space; the evaluator for
+ * each rule decides what the number means (attendance percentage
+ * floor / days before an installment's due date).
+ */
+export const THRESHOLD_RULE_KEYS: readonly RuleKey[] = [
+  'low_attendance',
+  'installment_reminder',
+];
+
+/** True when a rule key accepts a numeric threshold configuration. */
+export function usesThreshold(value: unknown): boolean {
+  return (
+    typeof value === 'string' &&
+    (THRESHOLD_RULE_KEYS as readonly string[]).includes(value)
   );
 }
 

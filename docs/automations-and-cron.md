@@ -10,6 +10,7 @@ idempotent and bounded — running them twice or concurrently is safe.
 | --- | --- | --- |
 | `GET /api/automations/cron` | Drains due `automation_pending_executions` (automation Wait steps). Bounded to 50 per pass. | `AUTOMATION_CRON_SECRET` |
 | `GET /api/attendance/cron` | Phase 15 automated attendance: prepares the attendance session for each class whose request delay has elapsed, then sends the WhatsApp attendance request to every admitted student exactly once. | `ATTENDANCE_CRON_SECRET` (falls back to `AUTOMATION_CRON_SECRET`) |
+| `GET /api/fees/automation/cron` | Phase 2B installment reminders: evaluates every unpaid/partially-paid fee installment for today's Asia/Kolkata date against each account's `installment_reminder` rule and routes eligible ones through the existing Smart Follow-ups queue (idempotent — one reminder per installment per IST day). | `INSTALLMENT_REMINDER_CRON_SECRET` (falls back to `AUTOMATION_CRON_SECRET`) |
 
 ## 1. Set the secrets
 
@@ -61,6 +62,10 @@ jobs:
   (`attendance_requests UNIQUE(account_id, scheduled_class_id,
   admission_id)`). Cron replays, retries and concurrent workers can
   never send a student a second request for the same class.
+- **Installment reminders are deduped by the Smart Follow-ups execution
+  core** (`automation_executions UNIQUE(account_id, dedupe_key)`; the
+  dedupe window is one Asia/Kolkata calendar day per installment), so
+  running `/api/fees/automation/cron` twice on the same day is a no-op.
 - **Attendance sessions are created/reused idempotently** — one session
   per class; a concurrent run that loses the insert race reuses the
   winner.
