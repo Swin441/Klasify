@@ -420,4 +420,237 @@ export async function runInstallmentReminderCronStep(
   return result;
 }
 
+// ------------------------------------------------------------
+// Payment-event trigger (Phase 2B Step 5)
+// ------------------------------------------------------------
+
+/**
+ * Operational summary returned by one payment-event pass. Always scoped
+ * to exactly one account, so `accountsEvaluated` is 1 when a rule is
+ * evaluated (0 when the run exits early on a missing/disabled rule).
+ */
+export interface InstallmentReminderPaymentTriggerResult {
+  ok: true;
+  /** Asia/Kolkata calendar date the trigger evaluated (the dedupe window). */
+  asOfDate: string;
+  /** Account evaluated (always the payment's own account; 1 when evaluated). */
+  accountsEvaluated: number;
+  /** Installments actually passed through the pure evaluator (fresh state). */
+  installmentsEvaluated: number;
+  /** Installments the evaluator marked eligible. */
+  eligible: number;
+  /** Reminders created through the existing execution core. */
+  created: number;
+  /** Executions that lost the automation_executions dedupe claim (same day). */
+  deduplicated: number;
+  /** Eligible runs that reused an already-open follow-up for the student. */
+  openFollowUps: number;
+  /** Installments whose fresh state showed remaining <= 0. */
+  skippedPaid: number;
+  /** Unpaid installments outside every configured window. */
+  skippedNotEligible: number;
+  /** Account has no installment_reminder rule row (skip safely). */
+  skippedNoRule: number;
+  /** Account rule is disabled or has an unusable threshold (skip safely). */
+  skippedDisabled: number;
+  /** Individual installment evaluation failures (never fatal to the event). */
+  failed: number;
+}
+
+export interface InstallmentReminderPaymentOptions {
+  /**
+   * Override the IST "today" (manual replays / tests). Defaults to
+   * the real Asia/Kolkata clock. Never accepted from a client.
+   */
+  asOfDate?: string;
+  /** Clock override for tests — forwarded to todayIstDateOnly(). */
+  now?: Date;
+}
+
+/**
+ * Trigger installment-reminder re-evaluation AFTER a successful
+ * installment payment.
+ *
+ * Called by the installment payment route once `recordInstallmentPayment()`
+ * has committed. The trigger evaluates ONLY the installments named in
+ * `installmentIds` — typically the allocations from the payment result —
+ * using the SAME pure evaluator ({@link evaluateInstallmentReminder}) and
+ * the SAME execution core ({@link runRuleForAdmission}) as the daily cron.
+ *
+ * Deduplication is identical to the cron path:
+ * {@link installmentReminderDedupeKey} derives a key whose date component is
+ * the IST calendar day, so a payment event and a same-day cron pass converge
+ * on the same `automation_executions` UNIQUE(account_id, dedupe_key) claim.
+ * The next calendar day derives a fresh key.
+ *
+ * Accounting safety — the transaction boundary:
+ *   BEGIN  →  accounting RPC (record_installment_payment)  →  COMMIT
+ *   then   →  this trigger (observe-only automation)
+ *
+ * This trigger performs NO writes to payments, payment_allocations,
+ * fee_installments or admissions — every query here is a SELECT; all writes
+ * happen inside the existing execution core and touch only automation tables.
+ * An automation exception or WhatsApp failure here CANNOT roll back or
+ * corrupt the payment: the route wraps the call in its own try/catch and
+ * logs only. The payment has already committed and is authoritative.
+ *
+ * Freshness: every installment is re-read from the database at evaluation
+ * time so the evaluator never operates on stale request-body values.
+ */
+export async function evaluateInstallmentRemindersOnPayment(
+  db: SupabaseClient,
+  accountId: string,
+  userId: string,
+  admissionId: string,
+  installmentIds: readonly string[],
+  options: InstallmentReminderPaymentOptions = {},
+): Promise<InstallmentReminderPaymentTriggerResult> {
+  const asOfDate = options.asOfDate ?? todayIstDateOnly(options.now);
+  const result: InstallmentReminderPaymentTriggerResult = {
+    ok: true,
+    asOfDate,
+    accountsEvaluated: 0,
+    installmentsEvaluated: 0,
+    eligible: 0,
+    created: 0,
+    deduplicated: 0,
+    openFollowUps: 0,
+    skippedPaid: 0,
+    skippedNotEligible: 0,
+    skippedNoRule: 0,
+    skippedDisabled: 0,
+    failed: 0,
+  };
+
+  // Nothing to do — a payment without affected installments must not
+  // touch the database at all (guards the legacy path).
+  if (installmentIds.length === 0) return result;
+
+  // ---- 1. Load the account's installment_reminder rule (account-scoped) ----
+  // Account scoping is database-level: every query below is scoped by
+  // account_id, so Account A can never touch Account B's installments or
+  // rules. No client-supplied account value is trusted.
+  const { data: ruleData, error: ruleErr } = await db
+    .from('automation_rules')
+    .select('*')
+    .eq('account_id', accountId)
+    .eq('rule_key', 'installment_reminder')
+    .maybeSingle();
+  if (ruleErr) throwDbError('load the installment_reminder rule');
+  const ruleRows = (ruleData as unknown) as AutomationRuleRow | AutomationRuleRow[] | null;
+  const rule = (Array.isArray(ruleRows) ? (ruleRows[0] ?? null) : ruleRows) ?? null;
+
+  // Missing rule → skip safely. We NEVER seed settings as a payment side-effect.
+  if (!rule) {
+    result.skippedNoRule = 1;
+    return result;
+  }
+  // Disabled rule → skip safely.
+  if (!rule.enabled) {
+    result.skippedDisabled = 1;
+    return result;
+  }
+
+  // The evaluator requires a whole-number 1..99 threshold. An invalid
+  // threshold means the rule was misconfigured — skip rather than guess.
+  const thresholdError = validateThresholdValue(rule.threshold);
+  if (thresholdError) {
+    console.error(
+      '[installment-reminder-payment] skipping account with unusable threshold:',
+      thresholdError,
+      { account_id: accountId },
+    );
+    result.skippedDisabled = 1;
+    return result;
+  }
+  const threshold = Number(rule.threshold);
+  // Exactly the one account the payment was authoritative for.
+  result.accountsEvaluated = 1;
+
+  // ---- 2. Per-installment evaluation (fresh authoritative reads) ------
+  for (const installmentId of installmentIds) {
+    try {
+      // Fresh read AFTER the payment transaction committed. The result
+      // never trusts stale request-body values — a concurrent payment
+      // between commit and here is visible.
+      const { data: fresh, error: freshErr } = await db
+        .from('fee_installments')
+        .select(INSTALLMENT_COLUMNS)
+        .eq('account_id', accountId)
+        .eq('id', installmentId)
+        .maybeSingle();
+      if (freshErr) throwDbError('re-read the installment');
+      // Soft miss: deleted between payment and eval, OR another tenant's
+      // row invisible to this account-scoped read — nothing to do.
+      const row = (fresh as unknown) as InstallmentCandidateRow | null;
+      if (!row) continue;
+
+      const amount = toNumber(row.amount);
+      const amountPaid = toNumber(row.amount_paid);
+      result.installmentsEvaluated += 1;
+
+      // ---- PURE evaluator — the single date/paid-state truth ----
+      const evaluation = evaluateInstallmentReminder({
+        amount,
+        amountPaid,
+        dueDate: row.due_date,
+        asOfDate,
+        threshold,
+      });
+
+      if (!evaluation.eligible) {
+        if (evaluation.remainingAmount <= 0) result.skippedPaid += 1;
+        else result.skippedNotEligible += 1;
+        continue;
+      }
+      result.eligible += 1;
+
+      // ---- Existing Smart Follow-ups execution core ----
+      // Owns the rule re-check, the atomic dedupe claim, open-follow-up
+      // reuse, follow-up creation and the optional WhatsApp send.
+      const outcome = await runRuleForAdmission(db, accountId, userId, {
+        ruleKey: 'installment_reminder',
+        admissionId: row.admission_id,
+        dedupeKey: installmentReminderDedupeKey(
+          accountId,
+          row.admission_id,
+          row.id,
+          asOfDate,
+        ),
+        title: 'Installment payment reminder',
+        description: describeState(row.installment_number, evaluation),
+        context: {
+          installment_id: row.id,
+          installment_number: row.installment_number,
+          amount,
+          amount_paid: amountPaid,
+          remaining_amount: evaluation.remainingAmount,
+          due_date: evaluation.dueDate,
+          as_of_date: evaluation.asOfDate,
+          days_until_due: evaluation.daysUntilDue,
+          days_overdue: evaluation.daysOverdue,
+          reminder_state: evaluation.state,
+          account_id: accountId,
+          admission_id: row.admission_id,
+        },
+      });
+
+      if (outcome.outcome === 'created') result.created += 1;
+      else if (outcome.outcome === 'duplicate') result.deduplicated += 1;
+      else if (outcome.outcome === 'open_follow_up') result.openFollowUps += 1;
+      else result.skippedDisabled += 1; // defensive: rule flipped mid-run
+    } catch (error) {
+      // One bad installment must never abort the payment event.
+      // The failure is counted and logged; the payment already committed.
+      result.failed += 1;
+      console.error(
+        '[installment-reminder-payment] installment processing failed:',
+        error instanceof Error ? error.message : error,
+        { account_id: accountId, admission_id: admissionId, installment_id: installmentId },
+      );
+    }
+  }
+
+  return result;
+}
 

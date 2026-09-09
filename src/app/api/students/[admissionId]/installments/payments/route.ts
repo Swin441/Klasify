@@ -7,6 +7,7 @@ import {
   recordInstallmentPayment,
 } from '@/lib/fees/installments-service';
 import { evaluateFeeStateChanged } from '@/lib/smart-followups/triggers';
+import { evaluateInstallmentRemindersOnPayment } from '@/lib/smart-followups/installment-cron';
 
 interface RouteContext {
   params: Promise<{ admissionId: string }>;
@@ -69,12 +70,37 @@ export async function POST(
     );
 
     // Smart follow-ups (Phase 10): evaluate the outstanding state ONLY
-    // after the payment succeeded. Failures are logged and never break
-    // the response.
+    // after the accounting RPC committed. Automation failure is logged and
+    // never breaks the response — the payment is authoritative.
     try {
       await evaluateFeeStateChanged(supabase, accountId, userId, admissionId);
     } catch (automationError) {
       console.error('[automations] fee evaluation failed:', automationError);
+    }
+
+    // Installment reminder re-evaluation (Phase 2B Step 5): after a
+    // successful installment payment, re-evaluate each AFFECTED installment
+    // against the account's installment_reminder rule. The evaluator reads
+    // fresh post-payment state from the database (never stale request-body
+    // values) and reuses the same pure evaluator + execution core as the
+    // daily cron, so a same-day cron + payment event converge on the same
+    // dedupe key. Failures here are logged and never roll back the payment.
+    try {
+      const affectedIds = (result.installments ?? []).map((i) => i.id);
+      if (affectedIds.length > 0) {
+        await evaluateInstallmentRemindersOnPayment(
+          supabase,
+          accountId,
+          userId,
+          admissionId,
+          affectedIds,
+        );
+      }
+    } catch (automationError) {
+      console.error(
+        '[automations] installment reminder evaluation failed:',
+        automationError,
+      );
     }
 
     return NextResponse.json(result, { status: 201 });
