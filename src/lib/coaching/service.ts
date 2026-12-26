@@ -242,7 +242,7 @@ export async function createCourse(
 export async function listCourses(
   db: SupabaseClient,
   accountId: string,
-  filters: { exam_id?: string; status?: 'active' | 'inactive' } = {},
+  filters: { exam_id?: string; status?: 'active' | 'inactive'; query?: string } = {},
 ) {
   let query = db
     .from('courses')

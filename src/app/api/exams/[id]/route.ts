@@ -6,21 +6,18 @@ import { requireRole, toErrorResponse } from '@/lib/auth/account'
  * Kept in place only so that no import paths break.
  */
 export async function GET(
-  request: Request,
-  { params }: { params: { id: string } }
+  request: Request
 ) {
   try {
-    const { success } = await requireRole('agent')
-    if (!success) return toErrorResponse(new Error('unauthorized'))
-    return NextResponse.json({ data: null, id: params.id })
+    await requireRole('agent')
+    return NextResponse.json({ data: null })
   } catch (err) {
     return toErrorResponse(err)
   }
 }
 
 export async function POST(
-  request: Request,
-  { params }: { params: { id: string } }
+  request: Request
 ) {
   return NextResponse.json({ success: false, error: 'hidden' }, { status: 404 })
 }

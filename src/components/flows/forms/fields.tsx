@@ -118,14 +118,14 @@ export function NodeKeySelect({
       <SelectContent>
         <SelectItem value="__none__">{t("none")}</SelectItem>
         {options.map((n) => {
-          const Icon = NODE_META[n.node_type].icon;
+          const meta = NODE_META[n.node_type as keyof typeof NODE_META];
           return (
-            <SelectItem key={n.node_key} value={n.node_key}>
+            <SelectItem key={n.node_key as string} value={n.node_key}>
               <span className="inline-flex items-center gap-1.5">
-                <Icon
-                  className={cn("h-3 w-3", NODE_META[n.node_type].color)}
+                <span
+                  className={cn("h-3 w-3", "bg-primary-600")}
                 />
-                {n.node_key}
+                {n.node_key as string}
               </span>
             </SelectItem>
           );

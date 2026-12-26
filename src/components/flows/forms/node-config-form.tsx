@@ -71,7 +71,7 @@ export function NodeConfigForm({
         <NextNodeRow
           value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
           allNodes={allNodes}
-          currentKey={node.node_key}
+          currentKey={node.node_key as string}
           onChange={(v) => onUpdateConfig({ next_node_key: v })}
           label={t("advancesTo")}
         />
@@ -297,7 +297,7 @@ function SendButtonsForm({
                   value={b.reply_id}
                   onChange={(e) =>
                     updateButton(i, {
-                      reply_id: slugify(e.target.value, `btn_${i + 1}`),
+                      reply_id: slugify(e.target.value),
                     })
                   }
                   placeholder="reply_id"
@@ -519,10 +519,7 @@ function SendListForm({
                     value={row.reply_id}
                     onChange={(e) =>
                       updateRow(sIdx, rIdx, {
-                        reply_id: slugify(
-                          e.target.value,
-                          `row_${rIdx + 1}`,
-                        ),
+                        reply_id: slugify(e.target.value),
                       })
                     }
                     placeholder="reply_id"

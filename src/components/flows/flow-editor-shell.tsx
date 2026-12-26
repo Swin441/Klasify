@@ -130,7 +130,7 @@ export function FlowEditorShell({ initialFlow, initialNodes }: Props) {
                 >
                   <span
                     className="h-2.5 w-2.5 rounded-full"
-                    style={{ background: nodeColors(t_type).solid }}
+                    style={{ background: nodeColors[t_type] }}
                   />
                   {t(`nodes.${t_type}.label`)}
                 </span>

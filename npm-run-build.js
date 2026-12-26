@@ -1,0 +1,1 @@
+C:\Program Files\nodejs\node.exe C:\klasify\node_modules\npm\bin\npm-cli.js run build 2>&1 | tail -80

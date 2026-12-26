@@ -171,7 +171,9 @@ export interface OutgoingSlot {
   label: string;
 }
 
-export function outgoingSlots(node: BuilderNode): OutgoingSlot[] {
+export function outgoingSlots(
+  node: BuilderNode,
+): OutgoingSlot[] {
   const cfg = node.config;
   switch (node.node_type) {
     case "start":
@@ -228,6 +230,8 @@ export function outgoingSlots(node: BuilderNode): OutgoingSlot[] {
 
     case "handoff":
     case "end":
+      return [];
+    default:
       return [];
   }
 }
@@ -312,6 +316,9 @@ export function applyEdgeConnection(
 
     case "handoff":
     case "end":
+      return null;
+
+    default:
       return null;
   }
 }
@@ -406,6 +413,8 @@ function patchedConfigWithoutKey(
 
     case "handoff":
     case "end":
+      return null;
+    default:
       return null;
   }
 }

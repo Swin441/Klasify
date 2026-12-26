@@ -227,7 +227,7 @@ function ButtonsEditor({
             {advanced && (
               <Input
                 value={b.id}
-                onChange={(e) => update(i, { id: slugify(e.target.value, `btn_${i + 1}`) })}
+                onChange={(e) => update(i, { id: slugify(e.target.value) })}
                 placeholder="id"
                 className="w-28 bg-muted font-mono text-xs"
               />
@@ -370,7 +370,7 @@ function ListEditor({
                     <Input
                       value={row.id}
                       onChange={(e) =>
-                        updateRow(sIdx, rIdx, { id: slugify(e.target.value, `row_${rIdx + 1}`) })
+                        updateRow(sIdx, rIdx, { id: slugify(e.target.value) })
                       }
                       placeholder="id"
                       className="w-24 bg-muted font-mono text-xs"

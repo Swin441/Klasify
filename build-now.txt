@@ -1,0 +1,24 @@
+
+> klasify@1.0.0 build
+> next build
+
+▲ Next.js 16.2.12 (Turbopack)
+- Environments: .env.local
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 60s
+  Running TypeScript ...
+Failed to type check.
+
+./src/components/flows/flow-editor-state.tsx:326:9
+Type error: Argument of type 'BuilderNode[]' is not assignable to parameter of type 'NodeInput[]'.
+  Type 'BuilderNode' is missing the following properties from type 'NodeInput': node_key, node_type, config
+
+  [90m324 |[0m           entry_node_id: state.entry_node_id,
+  [90m325 |[0m         },
+[31m[1m>[0m [90m326 |[0m         state.nodes,
+  [90m    |[0m         [31m[1m^[0m
+  [90m327 |[0m       ),
+  [90m328 |[0m     [state],
+  [90m329 |[0m   );
+Next.js build worker exited with code: 1 and signal: null

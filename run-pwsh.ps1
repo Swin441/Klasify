@@ -1,0 +1,1 @@
+@powershell -NoProfile -ExecutionPolicy Bypass -Command "& 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -Command 'cd C:\klasify; npm run build' > build-output.txt 2>&1" ; type build-output.txt

@@ -188,6 +188,8 @@ export function defaultConfigFor(type: NodeType): Record<string, unknown> {
       return { note: "" };
     case "end":
       return {};
+    default:
+      return {} as Record<string, unknown>;
   }
 }
 
@@ -196,7 +198,7 @@ export function applyNodePositions(
   positions: Record<string, { x: number; y: number }>,
 ): BuilderNode[] {
   return nodes.map((n) => {
-    const next = positions[n.node_key];
+    const next = positions[n.node_key as string];
     return next
       ? {
           ...n,
@@ -249,12 +251,13 @@ export function FlowEditorProvider({
     entry_node_id: initialFlow.entry_node_id,
     status: initialFlow.status,
     nodes: initialNodes.map((n) => ({
+      id: n.id,
+      type: n.node_type as NodeType,
       node_key: n.node_key,
-      node_type: n.node_type as NodeType,
       config: n.config as Record<string, unknown>,
       position_x: n.position_x,
       position_y: n.position_y,
-    })),
+    } as BuilderNode)),
   }));
 
   const [saving, setSaving] = useState(false);
@@ -320,7 +323,11 @@ export function FlowEditorProvider({
           trigger_config: state.trigger_config,
           entry_node_id: state.entry_node_id,
         },
-        state.nodes,
+        state.nodes.map((n) => ({
+          node_key: n.node_key as string,
+          node_type: n.type,
+          config: n.config as Record<string, unknown>,
+        })),
       ),
     [state],
   );
@@ -438,7 +445,7 @@ export function FlowEditorProvider({
         ...s,
         nodes: s.nodes.map((n) =>
           n.node_key === key
-            ? { ...n, config: { ...n.config, ...configPatch } }
+            ? { ...n, config: { ...(n.config as Record<string, unknown>), ...configPatch } }
             : n,
         ),
       }));
@@ -476,15 +483,18 @@ export function FlowEditorProvider({
   const addNode = useCallback(
     (type: NodeType): string => {
       const meta = NODE_META[type];
-      const base = slugify(meta.label, type);
+      const base = slugify(meta.label);
       let createdKey = base;
       setState((s) => {
         const node_key = uniqueNodeKey(base, s.nodes);
         createdKey = node_key;
         const next: BuilderNode = {
+          id: node_key,
+          type: type,
           node_key,
-          node_type: type,
           config: defaultConfigFor(type),
+          position_x: 0,
+          position_y: 0,
         };
         return {
           ...s,

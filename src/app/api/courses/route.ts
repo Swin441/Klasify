@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server'
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
 import {
   listCourses,
+  createCourse,
   type CourseInput,
+  CoachingValidationError,
 } from '@/lib/coaching/service'
 
 export async function GET(request: Request) {

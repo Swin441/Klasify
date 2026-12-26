@@ -5,15 +5,13 @@ import { NextResponse } from 'next/server'
  * Kept in place only so that no import paths break.
  */
 export async function GET(
-  request: Request,
-  { params }: { params: { id: string } }
+  request: Request
 ) {
-  return NextResponse.json({ data: null, id: params.id })
+  return NextResponse.json({ data: null })
 }
 
 export async function POST(
-  request: Request,
-  { params }: { params: { id: string } }
+  request: Request
 ) {
-  return NextResponse.json({ success: true, id: params.id })
+  return NextResponse.json({ success: true })
 }

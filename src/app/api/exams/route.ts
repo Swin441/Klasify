@@ -8,8 +8,7 @@ import { requireRole, toErrorResponse } from '@/lib/auth/account'
  */
 export async function GET(request: Request) {
   try {
-    const { success } = await requireRole('agent')
-    if (!success) return toErrorResponse(new Error('unauthorized'))
+    await requireRole('agent')
     return NextResponse.json({ data: [] })
   } catch (err) {
     return toErrorResponse(err)
