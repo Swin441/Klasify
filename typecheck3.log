@@ -1,0 +1,14 @@
+
+> klasify@1.0.0 typecheck
+> tsc --noEmit
+
+.next/dev/types/routes.d.ts(219,6): error TS1005: ';' expected.
+.next/dev/types/routes.d.ts(219,10): error TS1434: Unexpected keyword or identifier.
+.next/dev/types/routes.d.ts(219,17): error TS1435: Unknown keyword or identifier. Did you mean 'out'?
+.next/dev/types/routes.d.ts(220,14): error TS1109: Expression expected.
+.next/dev/types/routes.d.ts(227,5): error TS1161: Unterminated regular expression literal.
+.next/dev/types/routes.d.ts(231,1): error TS1128: Declaration or statement expected.
+.next/dev/types/validator.ts(1394,1): error TS1128: Declaration or statement expected.
+.next/dev/types/validator.ts(1394,2): error TS1434: Unexpected keyword or identifier.
+.next/dev/types/validator.ts(1394,6): error TS1002: Unterminated string literal.
+.next/dev/types/validator.ts(1398,1): error TS1128: Declaration or statement expected.

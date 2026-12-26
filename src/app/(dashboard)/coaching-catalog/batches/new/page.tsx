@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -53,26 +54,29 @@ export default function NewBatchPage() {
     void loadExams();
   }, [t]);
 
+  // All account courses are loaded up-front so a batch can always be
+  // created against a course even before any exam exists. Picking an
+  // exam (optional) narrows the choices below. It is deliberately a
+  // soft filter — never a hard gate on creating a batch.
   useEffect(() => {
-    if (!selectedExam) {
-      setCourses([]);
-      return;
-    }
     const loadCourses = async () => {
       try {
         const resp = await fetch("/api/courses");
         if (!resp.ok) throw new Error(t("loadErrorCourses"));
         const data = await resp.json();
-        const filtered = (data?.courses ?? []).filter(
-          (c: Course) => c.exam?.id === selectedExam,
-        );
-        setCourses(filtered);
+        setCourses(data?.courses ?? []);
       } catch (e) {
         setError(e instanceof Error ? e.message : t("loadErrorCourses"));
       }
     };
     void loadCourses();
-  }, [selectedExam, t]);
+  }, [t]);
+
+  // Optional exam filter — when set, restrict the course options so an
+  // inconsistent Exam → Course pairing can never be submitted.
+  const filteredCourses = selectedExam
+    ? courses.filter((c) => c.exam?.id === selectedExam)
+    : courses;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,7 +88,7 @@ export default function NewBatchPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const resp = await fetch("/api/batches", {
+      const resp = await apiFetch("/api/batches", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -121,7 +125,7 @@ export default function NewBatchPage() {
           <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={200} placeholder={t("namePlaceholder")} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="exam">{t("exam")}</Label>
+          <Label htmlFor="exam">{t("optionalExam")}</Label>
           <Select name="exam" value={selectedExam} onValueChange={(v) => { setSelectedExam(v ?? ""); setSelectedCourse(""); }} disabled={loadingExams || !canSendMessages}>
             <SelectTrigger><SelectValue placeholder={t("selectExam")} /></SelectTrigger>
             <SelectContent>
@@ -130,24 +134,24 @@ export default function NewBatchPage() {
               ))}
             </SelectContent>
           </Select>
+          <p className="text-xs text-muted-foreground">{t("examFilterHint")}</p>
         </div>
-        {selectedExam && (
-          <div className="space-y-1.5">
-            <Label htmlFor="course_id">{t("course")}</Label>
-            <Select name="course_id" value={selectedCourse} onValueChange={(v) => setSelectedCourse(v ?? "")} disabled={!canSendMessages} required>
-              <SelectTrigger><SelectValue placeholder={t("selectCourse")} /></SelectTrigger>
-              <SelectContent>
-                {courses.length === 0 ? (
-                  <SelectItem value="" disabled>{t("noCoursesForExam")}</SelectItem>
-                ) : (
-                  courses.map((course) => (
-                    <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+
+        <div className="space-y-1.5">
+          <Label htmlFor="course_id">{t("course")}</Label>
+          <Select name="course_id" value={selectedCourse} onValueChange={(v) => setSelectedCourse(v ?? "")} disabled={!canSendMessages} required>
+            <SelectTrigger><SelectValue placeholder={t("selectCourse")} /></SelectTrigger>
+            <SelectContent>
+              {filteredCourses.length === 0 ? (
+                <SelectItem value="" disabled>{t("noCoursesForExam")}</SelectItem>
+              ) : (
+                filteredCourses.map((course) => (
+                  <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
+                ))
+              )}
+            </SelectContent>
+          </Select>
+        </div>
         <div className="space-y-1.5">
           <Label htmlFor="start_date">{t("startDate")}</Label>
           <Input id="start_date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />

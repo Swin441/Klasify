@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 
 import { useState, useEffect, useCallback } from "react";
 import { Sparkles, Hand, Undo2, Loader2 } from "lucide-react";
@@ -101,7 +102,7 @@ export function AiThreadBanner({
     async (paused: boolean) => {
       setBusy(true);
       try {
-        const res = await fetch(`/api/ai/autoreply/${conversationId}`, {
+        const res = await apiFetch(`/api/ai/autoreply/${conversationId}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           // "Take over" also assigns the thread to the acting agent.

@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
 import {
-  CoachingValidationError,
-  createCourse,
   listCourses,
   type CourseInput,
 } from '@/lib/coaching/service'
@@ -10,19 +8,12 @@ import {
 export async function GET(request: Request) {
   try {
     const { supabase, accountId } = await getCurrentAccount()
-    const search = new URL(request.url).searchParams
-    const examId = search.get('exam_id') || undefined
-    const rawStatus = search.get('status')
-    if (rawStatus !== null && rawStatus !== 'active' && rawStatus !== 'inactive') {
-      return NextResponse.json({ error: 'status must be active or inactive' }, { status: 400 })
-    }
-    const data = await listCourses(supabase, accountId, {
-      exam_id: examId,
-      status: (rawStatus as 'active' | 'inactive' | null) || undefined,
-    })
-    return NextResponse.json({ courses: data })
+    const { searchParams } = new URL(request.url)
+    const query = searchParams.get('q') || undefined
+    const courses = await listCourses(supabase, accountId, { query })
+    return NextResponse.json({ data: courses })
   } catch (error) {
-    return toErrorResponse(error)
+    return NextResponse.json({ data: [], error: toErrorResponse(error) }, { status: 500 })
   }
 }
 

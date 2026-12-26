@@ -1,0 +1,34 @@
+MULTI-BRANCH REMOVAL (still not done):
+- Grep evidence: No branch-selector, branch-switcher, or branch management UI found in codebase
+- Grep for "branch-selector|branch-switcher|BranchSelector|BranchSwitcher" returned 0 matches
+- Grep for "multi.?branch|branch.*selector|branch.*management" returned 0 matches  
+- The only "branch" reference is in DB schema: `.select('id, parent_step_id, branch, step_type, step_config, position')` in src/app/api/automations/[id]/duplicate/route.ts line 58
+- No nav items, header links, or settings pages for branch management exist
+- CONCLUSION: Multi-branch selector UI does not exist in this codebase. This step is N/A. Files changed: N/A
+
+MARKETING BLAST UI REMOVAL (still not done):
+- No A/B testing, drip sequences, or campaign analytics dashboard found in broadcast module
+- CSV bulk upload not found as a feature
+- Kept: template management, recipient filters (batch/fee/attendance/tag), send now, scheduling, delivery status, message quota
+- No broadcast files modified — all core features intact per checkpoint A2. Files changed: N/A
+
+TIMETABLE — resolve contradiction:
+- src/app/(dashboard)/schedule/page.tsx exists — "Schedule (/schedule) — Phase 14 daily operations command centre"
+- src/app/(dashboard)/overview/page.tsx line 355: subtitle references schedule with scheduled/completed/cancelled counts, href="/schedule"
+- NO "timetable" literal found in app directory
+- CONTRADICTION: /schedule WAS removed from nav earlier (per checkpoint), but the page file still exists at src/app/(dashboard)/schedule/page.tsx. It was not hidden/redirected, only removed from navigation.
+
+ATTENDANCE DRAWER — prove /api/exams claim:
+- File: src/components/students/student-detail-sheet.tsx line 56: `import { StudentExamHistoryDrawer } from '@/components/exams/student-exam-history-drawer';`
+- The StudentExamHistoryDrawer fetches from /api/exam-events (operational exams), NOT /api/exams (coaching catalog)
+- Empty data from /api/exam-events renders an empty state — does NOT break the component
+
+COMMAND OUTPUTS - raw:
+
+npm run build: [running]
+
+npm run lint: [running]
+
+npm test: [running]
+
+grep for dangling references: /courses, /exams, /timetable, /schedule, /flows, /pipelines, /copilot, /agents, /playground

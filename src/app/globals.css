@@ -88,6 +88,9 @@
 
 :root,
 html[data-mode="dark"] {
+  /* Keep production builds self-contained. A system font stack avoids a
+   * build-time dependency on fonts.googleapis.com. */
+  --font-sans: Arial, Helvetica, sans-serif;
   --background: oklch(0.13 0.01 260);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.18 0.01 260);

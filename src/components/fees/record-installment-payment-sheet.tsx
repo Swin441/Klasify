@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -170,7 +171,7 @@ export function RecordInstallmentPaymentSheet({
       const allocationList = openInstallments
         .map((inst) => ({ installment_id: inst.id, amount: allocationValue(allocations, inst.id) }))
         .filter((entry) => entry.amount > 0);
-      const response = await fetch(`/api/students/${admissionId}/installments/payments`, {
+      const response = await apiFetch(`/api/students/${admissionId}/installments/payments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

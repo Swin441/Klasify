@@ -1,0 +1,1 @@
+@"C:\Program Files\nodejs\node.exe" node_modules/typescript/lib/_tsc.js --noEmit > tsc-out.txt 2>&1

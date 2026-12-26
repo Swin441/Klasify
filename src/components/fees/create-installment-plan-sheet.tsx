@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -115,7 +116,7 @@ export function CreateInstallmentPlanSheet({
     if (validationError || saving) return;
     setSaving(true);
     try {
-      const response = await fetch(`/api/students/${admissionId}/installments`, {
+      const response = await apiFetch(`/api/students/${admissionId}/installments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

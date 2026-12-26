@@ -1,0 +1,16 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90mC:/klasify[39m
+
+ [32m✓[39m src/lib/flows/edges.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/lib/flows/layout.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32m✓[39m src/lib/flows/validate.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m src/lib/flows/fallback.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/lib/flows/engine.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/lib/flows/dispatch.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m src/lib/broadcast-retry.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m127 passed[39m[22m[90m (127)[39m
+[2m   Start at [22m 22:24:46
+[2m   Duration [22m 3.19s[2m (transform 1.85s, setup 0ms, import 3.35s, tests 280ms, environment 2ms)[22m
+

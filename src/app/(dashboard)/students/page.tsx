@@ -319,9 +319,7 @@ export default function StudentsPage() {
               Students appear here automatically when a qualified deal is
               converted to an admission.
             </p>
-            <Button render={<Link href="/pipelines" />} className="mt-4">
-              Open pipelines
-            </Button>
+            
           </div>
         ) : (
           <div className="rounded-xl border border-dashed border-border px-6 py-16 text-center">

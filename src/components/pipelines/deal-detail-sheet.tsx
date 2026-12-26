@@ -131,7 +131,7 @@ export function DealDetailSheet({
   if (!deal) return null;
 
   const qualificationRows: Array<{ label: string; value?: string | null }> = [
-    { label: "Exam", value: deal.exam?.name ?? null },
+    { label: "Qualifying exam (optional)", value: deal.exam?.name ?? null },
     { label: "Course", value: deal.course?.name ?? null },
     { label: "Batch", value: deal.batch?.name ?? null },
     { label: "Lead source", value: deal.lead_source ?? null },

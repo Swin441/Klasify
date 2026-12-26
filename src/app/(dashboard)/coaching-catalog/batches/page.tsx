@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
@@ -79,7 +80,7 @@ export default function BatchesPage() {
     if (!remainingId) return;
     setRemoving(true);
     try {
-      const resp = await fetch(`/api/batches/${remainingId}`, { method: "DELETE" });
+      const resp = await apiFetch(`/api/batches/${remainingId}`, { method: "DELETE" });
       if (!resp.ok) throw new Error((await resp.json()).error ?? `HTTP ${resp.status}`);
       toast.success(t("batchDeleted"));
       setRemainingId(null);

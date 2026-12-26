@@ -214,22 +214,22 @@ export function DealForm({
     };
   }, [open]);
 
-  // Courses depend on the selected exam. Changing the exam clears the
-  // course and batch selections so an inconsistent combination can
-  // never be submitted.
+  // Courses are loaded up-front so a deal can always record a course
+  // (and batch) even for institutions that don't run competitive exams.
+  // Selecting an exam is a supported, optional refinement: when set it
+  // narrows the course list so an inconsistent Exam → Course pairing can
+  // never be submitted, and it clears the course/batch selections.
   useEffect(() => {
-    if (!open || !examId) {
-      setCourses([]);
-      return;
-    }
+    if (!open) return;
     let cancelled = false;
     (async () => {
       setLoadingCourses(true);
       setCoursesError(false);
       try {
-        const resp = await fetch(
-          `/api/courses?exam_id=${encodeURIComponent(examId)}`,
-        );
+        const url = examId
+          ? `/api/courses?exam_id=${encodeURIComponent(examId)}`
+          : "/api/courses";
+        const resp = await fetch(url);
         if (!resp.ok) throw new Error("Failed to load courses");
         const data = await resp.json();
         if (!cancelled) setCourses(data.courses ?? []);
@@ -600,15 +600,13 @@ export function DealForm({
                   <select
                     value={courseId}
                     onChange={(e) => handleCourseChange(e.target.value)}
-                    disabled={!examId || loadingCourses}
+                    disabled={loadingCourses}
                     className={SELECT_CLASS}
                   >
                     <option value="">
-                      {!examId
-                        ? tq("selectExamFirst")
-                        : loadingCourses
-                          ? tq("loadingOptions")
-                          : tq("selectCourse")}
+                      {loadingCourses
+                        ? tq("loadingOptions")
+                        : tq("selectCourse")}
                     </option>
                     {showSavedCourse && (
                       <option value={deal!.course_id!}>

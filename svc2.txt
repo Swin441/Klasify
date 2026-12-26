@@ -1,0 +1,76 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90mC:/klasify[39m
+
+ [31m❯[39m src/lib/schedule/validation.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m src/lib/schedule/service.test.ts [2m([22m[2m17 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 52[2mms[22m[39m
+     [32m✓[39m creates a single class[32m 6[2mms[22m[39m
+     [32m✓[39m throws ScheduleValidationError for a foreign batch[32m 5[2mms[22m[39m
+     [32m✓[39m throws ScheduleValidationError for invalid input[32m 1[2mms[22m[39m
+     [32m✓[39m creates recurring classes for selected weekdays[32m 4[2mms[22m[39m
+     [32m✓[39m surfaces a cap-exceeded recurring schedule as a validation error[32m 2[2mms[22m[39m
+     [32m✓[39m builds correct occurrence dates for selected weekdays[32m 2[2mms[22m[39m
+     [32m✓[39m lists classes and applies filters[32m 3[2mms[22m[39m
+[31m     [31m×[31m returns today schedule in order[39m[32m 19[2mms[22m[39m
+     [32m✓[39m returns a class in the account[32m 1[2mms[22m[39m
+     [32m✓[39m throws ScheduleNotFoundError for a foreign/unknown class[32m 1[2mms[22m[39m
+     [32m✓[39m updates metadata and status[32m 1[2mms[22m[39m
+     [32m✓[39m rejects an invalid status transition[32m 1[2mms[22m[39m
+     [32m✓[39m cancels a scheduled class via status transition[32m 1[2mms[22m[39m
+     [32m✓[39m rejects cancelling an already-cancelled class[32m 1[2mms[22m[39m
+     [32m✓[39m links an existing attendance session idempotently[32m 1[2mms[22m[39m
+     [32m✓[39m creates a session when none exists and links it[32m 1[2mms[22m[39m
+     [32m✓[39m rejects attendance for a cancelled class[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/schedule/validation.test.ts[2m [ src/lib/schedule/validation.test.ts ][22m
+[31m[1mError[22m: Transform failed with 1 error:
+
+[31m[PARSE_ERROR] [0mUnexpected token
+     [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/lib/schedule/validation.test.ts:363:1 [38;5;246m][0m
+     [38;5;246m│[0m
+ [38;5;246m363 │[0m }[38;5;249m)[0m
+ [38;5;240m    │[0m ┬  
+ [38;5;240m    │[0m ╰── 
+[38;5;246m─────╯[0m
+[39m
+  Plugin: [35mvite:oxc[39m
+  File: [36mC:/klasify/src/lib/schedule/validation.test.ts[39m
+[90m [2m❯[22m transformWithOxc node_modules/vite/dist/node/chunks/node.js:[2m4017:19[22m[39m
+[90m [2m❯[22m TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:[2m4088:26[22m[39m
+[90m [2m❯[22m EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:[2m30151:51[22m[39m
+[90m [2m❯[22m loadAndTransform node_modules/vite/dist/node/chunks/node.js:[2m20098:26[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/schedule/service.test.ts[2m > [22mlistSchedule / getTodaySchedule[2m > [22mreturns today schedule in order
+[31m[1mAssertionError[22m: expected [ '17:00', '09:00' ] to deeply equal [ '09:00', '17:00' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "09:00",[39m
+[2m    "17:00",[22m
+[31m+   "09:00",[39m
+[2m  ][22m
+
+[36m [2m❯[22m src/lib/schedule/service.test.ts:[2m168:19[22m[39m
+    [90m166|[39m     [35mconst[39m rows [33m=[39m [35mawait[39m [34mgetTodaySchedule[39m(db[33m,[39m [33mACCOUNT_ID[39m[33m,[39m [32m'2026-09-10'[39m)
+    [90m167|[39m     [35mconst[39m times [33m=[39m rows[33m.[39m[34mmap[39m((r) [33m=>[39m r[33m.[39mstart_time)
+    [90m168|[39m     [34mexpect[39m(times)[33m.[39m[34mtoEqual[39m([[32m'09:00'[39m[33m,[39m [32m'17:00'[39m])
+    [90m   |[39m                   [31m^[39m
+    [90m169|[39m   })
+    [90m170|[39m })
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m16 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 13:30:57
+[2m   Duration [22m 899ms[2m (transform 251ms, setup 0ms, import 317ms, tests 52ms, environment 1ms)[22m
+

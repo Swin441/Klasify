@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 
 import {
   useState,
@@ -261,7 +262,7 @@ export function MessageComposer({
     if (drafting) return;
     setDrafting(true);
     try {
-      const res = await fetch("/api/ai/draft", {
+      const res = await apiFetch("/api/ai/draft", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ conversation_id: conversationId }),
@@ -332,7 +333,7 @@ export function MessageComposer({
     if (!title) return;
     setSavingQuickReply(true);
     try {
-      const res = await fetch("/api/quick-replies", {
+      const res = await apiFetch("/api/quick-replies", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

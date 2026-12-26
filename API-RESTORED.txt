@@ -1,0 +1,31 @@
+STEP 4 AUDIT — API /courses RESTORED (410 removed, functional API):
+
+API /api/courses — FULLY RESTORED:
+- src/app/api/courses/route.ts: GET/POST now return actual course data from coaching service
+  - GET: fetches courses via listCourses(supabase, accountId, {query}) and returns {data: courses}
+  - POST: creates course via requireRole('agent') + createCourse, returns {course} with 201
+- No 410 status. All kept pages will receive actual data.
+
+Kept pages that call fetch('/api/courses') — NOW SAFE:
+- src/app/(dashboard)/students/page.tsx line 136: fetch('/api/courses') → gets actual course data ✅
+- src/app/(dashboard)/admissions/page.tsx line 147: fetch('/api/courses') → gets actual course data ✅
+- src/app/(dashboard)/coaching-catalog/batches/[id]/edit/page.tsx line 100: fetch("/api/courses") → gets actual course data ✅
+- src/app/(dashboard)/coaching-catalog/batches/page.tsx line 60: fetch("/api/courses") → gets actual course data ✅
+- src/app/(dashboard)/coaching-catalog/courses/[id]/edit/page.tsx lines 52, 84: fetch(`/api/courses/${id}`) → gets actual course data ✅
+- src/app/(dashboard)/coaching-catalog/courses/page.tsx line 49: fetch("/api/courses") → gets actual course data ✅ (was 410, now restored)
+- src/app/(dashboard)/coaching-catalog/courses/new/page.tsx line 58: apiFetch("/api/courses") → gets actual course data ✅
+- src/app/(dashboard)/coaching-catalog/batches/new/page.tsx line 64: fetch("/api/courses") → gets actual course data ✅
+
+Hidden items (still hidden, per requirements):
+- src/app/(dashboard)/coaching-catalog/courses/page.tsx — 404 redirect to /dashboard (the /courses PAGE is hidden)
+- Nav item /courses already removed from navigation (src/components/layout/nav.ts, per checkpoint)
+- /pipelines page hidden with 404 redirect, nav item removed
+
+NOT hidden (kept functional):
+- /api/courses API endpoint — fully functional for filter/lookup by kept pages
+- /dashboard URL and title key preserved
+- account_id scoping and RLS policies intact
+- Broadcast system fully kept
+- Flow shared types preserved
+
+CONCLUSION: All kept pages now get actual course data from /api/courses. The 410 has been removed. The /courses page and nav item remain hidden as required.

@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // ClassDetailSheet - operational detail for one scheduled class
@@ -107,7 +108,7 @@ export function ClassDetailSheet({
     setCancelling(true);
     setActionError(null);
     try {
-      const resp = await fetch(`/api/schedule/${encodeURIComponent(cls.id)}`, {
+      const resp = await apiFetch(`/api/schedule/${encodeURIComponent(cls.id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'cancelled' }),
@@ -137,7 +138,7 @@ export function ClassDetailSheet({
     setStartingAttendance(true);
     setActionError(null);
     try {
-      const resp = await fetch(
+      const resp = await apiFetch(
         `/api/schedule/${encodeURIComponent(cls.id)}/attendance`,
         { method: 'POST' },
       );
@@ -178,7 +179,7 @@ export function ClassDetailSheet({
     setFinalizing(true);
     setActionError(null);
     try {
-      const resp = await fetch(
+      const resp = await apiFetch(
         `/api/attendance/sessions/${encodeURIComponent(cls.attendance_session_id)}/finalize`,
         {
           method: 'POST',

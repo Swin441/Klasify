@@ -10,6 +10,13 @@ export interface ProviderArgs {
   systemPrompt: string
   messages: ChatMessage[]
   timeoutMs: number
+  /**
+   * Optional completion-token cap override. Defaults to
+   * MAX_OUTPUT_TOKENS when omitted — added so the Institute Copilot can
+   * request a larger budget for structured JSON answers without touching
+   * the WhatsApp draft/auto-reply cap.
+   */
+  maxOutputTokens?: number
 }
 
 /**

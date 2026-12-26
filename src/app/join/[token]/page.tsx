@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // /join/[token] — invitation redemption landing page.
@@ -167,7 +168,7 @@ export default function JoinPage() {
     if (!token) return;
     setAccepting(true);
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `/api/invitations/${encodeURIComponent(token)}/redeem`,
         { method: 'POST' },
       );

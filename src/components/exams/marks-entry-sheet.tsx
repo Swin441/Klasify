@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // MarksEntrySheet - open an exam and enter/edit its results.
@@ -227,7 +228,7 @@ export function MarksEntrySheet({
           marks,
         };
       });
-      const resp = await fetch(
+      const resp = await apiFetch(
         `/api/exam-events/${encodeURIComponent(examId)}/results`,
         {
           method: 'PUT',

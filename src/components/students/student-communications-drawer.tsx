@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // StudentCommunicationsDrawer - right-side sheet with one student's
@@ -95,7 +96,7 @@ export function StudentCommunicationsDrawer({
     setLoading(true);
     setError(null);
     try {
-      const resp = await fetch(
+      const resp = await apiFetch(
         `/api/students/${encodeURIComponent(admissionId)}/communications`,
       );
       const body = (await resp.json().catch(() => null)) as
@@ -144,7 +145,7 @@ export function StudentCommunicationsDrawer({
     if (!admissionId || sending) return false;
     setSending(true);
     try {
-      const resp = await fetch(
+      const resp = await apiFetch(
         `/api/students/${encodeURIComponent(admissionId)}/communications`,
         {
           method: 'POST',

@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // StudentFeesDrawer — right-side sheet with one student's fee
@@ -232,7 +233,7 @@ export function StudentFeesDrawer({
           ? { reference_number: reference.trim() }
           : {}),
       };
-      const resp = await fetch(
+      const resp = await apiFetch(
         `/api/students/${encodeURIComponent(admissionId)}/payments`,
         {
           method: 'POST',

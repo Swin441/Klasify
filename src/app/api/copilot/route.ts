@@ -6,6 +6,14 @@ import { loadAiConfig } from '@/lib/ai/config'
 import { runCopilot } from '@/lib/copilot/service'
 import { validateMessage } from '@/lib/copilot/validation'
 import { CopilotError } from '@/lib/copilot/types'
+import {
+  detectActionIntent,
+  detectActionDomain,
+} from '@/lib/ai-actions/validation'
+import {
+  AiActionValidationError,
+  createActionPlan,
+} from '@/lib/ai-actions/service'
 
 /**
  * POST /api/copilot
@@ -65,6 +73,60 @@ export async function POST(request: Request) {
       )
     }
 
+    // Phase 13: if the question is an actionable request, draft a
+    // SERVER-GENERATED plan and return it as a draft alongside the
+    // informational copilot answer (the answer is suppressed for
+    // pure action questions, where the model has nothing helpful
+    // to add). The plan is the ONLY thing the client shows as
+    // "next steps" — the user must approve before any side-effect
+    // runs.
+    const intent = detectActionIntent(message)
+    if (intent.actionable && intent.actionType) {
+      try {
+        const plan = await createActionPlan(supabase, accountId, userId, {
+          requestText: message,
+        })
+        const targetCount = plan.plan.payload.actions.reduce(
+          (sum, a) => sum + a.targets.length,
+          0,
+        )
+        const firstAction = plan.plan.payload.actions[0]
+        const summary = summariseActionPlan(intent.actionType, targetCount, message)
+        return NextResponse.json({
+          kind: 'action_plan',
+          summary,
+          answer: summary,
+          insights: [],
+          actions: [],
+          domains: ['students' as const],
+          actionPlan: {
+            planId: plan.plan.id,
+            summary,
+            targetCount,
+            actionType: firstAction?.type ?? intent.actionType,
+            requestText: plan.plan.requestText,
+            plan: plan.plan,
+          },
+        })
+      } catch (err) {
+        if (err instanceof AiActionValidationError) {
+          return NextResponse.json(
+            {
+              kind: 'action_error',
+              summary: err.message,
+              answer: err.message,
+              insights: [],
+              actions: [],
+              domains: [detectActionDomain(message) === 'fees' ? ('fees' as const) : ('attendance' as const)],
+              error: err.message,
+            },
+            { status: 400 },
+          )
+        }
+        throw err
+      }
+    }
+
     const response = await runCopilot(supabase, accountId, userId, message)
     return NextResponse.json(response)
   } catch (err) {
@@ -76,4 +138,19 @@ export async function POST(request: Request) {
     }
     return toErrorResponse(err)
   }
+}
+
+function summariseActionPlan(
+  actionType: 'create_follow_up' | 'send_whatsapp_template',
+  targetCount: number,
+  request: string,
+): string {
+  if (actionType === 'create_follow_up') {
+    return `Drafted ${targetCount} follow-up${targetCount === 1 ? '' : 's'} from: "${truncate(request, 80)}"`
+  }
+  return `Drafted a WhatsApp reminder to ${targetCount} student${targetCount === 1 ? '' : 's'} from: "${truncate(request, 80)}"`
+}
+
+function truncate(s: string, n: number): string {
+  return s.length <= n ? s : `${s.slice(0, n - 1)}…`
 }

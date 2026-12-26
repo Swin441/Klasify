@@ -73,10 +73,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     titleKey: "groupAcademics",
     items: [
-      { href: "/coaching-catalog/courses", labelKey: "courses", icon: BookOpen },
       { href: "/coaching-catalog/batches", labelKey: "batches", icon: Users },
-      { href: "/schedule", labelKey: "timetable", icon: CalendarRange },
-      { href: "/exams", labelKey: "examsResults", icon: ClipboardList },
     ],
   },
   {
@@ -85,9 +82,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/students", labelKey: "students", icon: UserRound },
       { href: "/admissions", labelKey: "admissions", icon: GraduationCap },
       { href: "/contacts", labelKey: "enquiriesPeople", icon: Users },
-      // Legacy CRM kanban, retained for now as the enquiry pipeline.
-      // Phase 4 re-parents it fully onto admissions.
-      { href: "/pipelines", labelKey: "enquiryPipeline", icon: GitBranch },
     ],
   },
   {
@@ -130,8 +124,6 @@ export const NAV_GROUPS: NavGroup[] = [
       // Automation & AI so existing functionality isn't orphaned.
       { href: "/automations", labelKey: "messageAutomations", icon: Zap },
       { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
-      { href: "/agents", labelKey: "aiAssistant", icon: Bot },
-      { href: "/copilot", labelKey: "aiCopilot", icon: Sparkles, beta: true },
     ],
   },
   {
@@ -147,7 +139,6 @@ export const NAV_GROUPS: NavGroup[] = [
  */
 export const LEGACY_TITLE_KEYS: Record<string, string> = {
   "/dashboard": "dashboard",
-  "/coaching-catalog": "courses",
 };
 
 /**

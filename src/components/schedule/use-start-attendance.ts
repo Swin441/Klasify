@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // useStartAttendance - Phase 14 shared hook that links a scheduled
@@ -29,7 +30,7 @@ export function useStartAttendance() {
       if (startingId) return;
       setStartingId(classId);
       try {
-        const resp = await fetch(
+        const resp = await apiFetch(
           `/api/schedule/${encodeURIComponent(classId)}/attendance`,
           { method: 'POST' },
         );

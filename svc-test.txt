@@ -1,0 +1,13 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90mC:/klasify[39m
+
+[90mstderr[2m | src/lib/ai-actions/service.test.ts[2m > [22m[2mapproveAndExecuteActionPlan[2m > [22m[2mrecords partial failure honestly
+[22m[39m[ai-actions] plan=33333333-3333-4333-8333-000000000001 admission=44444444-4444-4444-8444-000000000002 template=fee_reminder send failed: No contact phone
+
+ [32m✓[39m src/lib/ai-actions/service.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 22:04:09
+[2m   Duration [22m 966ms[2m (transform 281ms, setup 0ms, import 366ms, tests 33ms, environment 0ms)[22m
+

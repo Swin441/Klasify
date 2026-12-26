@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
@@ -64,7 +65,7 @@ export default function EditExamPage() {
           undefined,
         is_active: isActive,
       };
-      const resp = await fetch(`/api/exams/${id}`, {
+      const resp = await apiFetch(`/api/exams/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

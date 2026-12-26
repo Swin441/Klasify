@@ -1,4 +1,5 @@
 'use client'
+import { apiFetch } from "@/lib/api-client";
 
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
@@ -77,7 +78,7 @@ export default function FollowUpsPage() {
     const outcome = action === 'complete' ? window.prompt('Optional outcome') : undefined
     if (action === 'complete' && outcome === null) return
     setBusyId(id)
-    const response = await fetch(`/api/follow-ups/${id}`, {
+    const response = await apiFetch(`/api/follow-ups/${id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action, ...(outcome === undefined ? {} : { outcome }) }),

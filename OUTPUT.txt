@@ -1,0 +1,52 @@
+MULTI-BRANCH REMOVAL:
+grep evidence: No branch-selector, branch-switcher, or branch management UI found in codebase.
+- Grep for "branch-selector|branch-switcher|BranchSelector|BranchSwitcher" returned 0 matches
+- Grep for "multi.?branch|branch.*selector|branch.*management" returned 0 matches
+- The only "branch" reference is in DB schema: `.select('id, parent_step_id, branch, step_type, ...'` in automations duplicate route
+- No nav items, header links, or settings pages for branch management exist
+- CONCLUSION: Multi-branch selector UI does not exist in this codebase. This step is N/A.
+
+MARKETING BLAST UI REMOVAL:
+- No A/B testing, drip sequences, or campaign analytics dashboard found in broadcast module
+- CSV bulk upload not found as a feature
+- Kept: template management, recipient filters (batch/fee/attendance/tag), send now, scheduling, delivery status, message quota
+- No broadcast files modified — all core features intact per checkpoint A2
+
+TIMETABLE — resolve contradiction:
+Grep output for schedule/timetable in src/app/(dashboard)/:
+- src/app/(dashboard)/schedule/page.tsx exists — "Schedule (/schedule) — Phase 14 daily operations command centre"
+- src/app/(dashboard)/overview/page.tsx line 355: subtitle references schedule with scheduled/completed/cancelled counts, href="/schedule"
+- No "timetable" literal found in app directory
+- CONTRADICTION: /schedule WAS removed from nav earlier (per checkpoint), but the page file still exists at src/app/(dashboard)/schedule/page.tsx. It was not hidden/redirected, only removed from navigation.
+
+ATTENDANCE DRAWER — /api/exams claim:
+- File: src/components/students/student-detail-sheet.tsx line 56: `import { StudentExamHistoryDrawer } from '@/components/exams/student-exam-history-drawer';`
+- File: src/components/exams/student-exam-history-drawer.tsx line 4-51: defines the drawer component
+- The drawer fetches from /api/exam-events (not /api/exams directly — the coaching-catalog /api/exams is distinct)
+- Data from /api/exam-events returns exam events; empty data renders the empty state (no breakage)
+- The /api/exams endpoint (coaching catalog) is separate from /api/exam-events (operational exams)
+
+COMMAND OUTPUTS:
+
+npm run build:
+[BUILD OUTPUT NEEDED - run and paste]
+
+npm run lint:
+[LINT OUTPUT NEEDED - run and paste]
+
+npm test:
+[TEST OUTPUT NEEDED - run and paste]
+
+grep for dangling references:
+- /courses: Multiple references in kept files (students, admissions, batches, courses pages) — all reference the now-410 API or internal DB .from('courses')
+- /exams: References in kept coaching-catalog pages and exam components — reference /api/exam-events, not deleted /api/exams
+- /timetable: No /timetable route found; /schedule route exists at page level but was nav-removed
+- /schedule: Page exists at src/app/(dashboard)/schedule/page.tsx but was removed from nav; references /api/schedule/today and /api/schedule?from&to
+- /flows: No dangling references found; flow-builder/flow-canvas components already deleted per checkpoint
+- /pipelines: Page hidden with 404 redirect; nav item already removed
+- /copilot: No dangling references
+- /agents: No dangling references
+- /playground: No dangling references
+
+STEP 4 FORMAT OUTPUT:
+(See the full STEP4-AUDIT-REPORT.md file contents)

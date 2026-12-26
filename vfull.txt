@@ -1,0 +1,87 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90mC:/klasify[39m
+
+ [31m❯[39m src/lib/schedule/validation.test.ts [2m([22m[2m43 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 35[2mms[22m[39m
+     [32m✓[39m accepts a valid single class[32m 4[2mms[22m[39m
+     [32m✓[39m accepts optional metadata fields[32m 1[2mms[22m[39m
+     [32m✓[39m accepts an explicit valid status[32m 0[2mms[22m[39m
+     [32m✓[39m rejects an invalid batch ID[32m 0[2mms[22m[39m
+     [32m✓[39m rejects a missing batch ID[32m 0[2mms[22m[39m
+     [32m✓[39m rejects a missing date[32m 0[2mms[22m[39m
+     [32m✓[39m rejects an invalid date[32m 0[2mms[22m[39m
+     [32m✓[39m rejects an invalid start time[32m 0[2mms[22m[39m
+     [32m✓[39m rejects start at or after end time[32m 0[2mms[22m[39m
+     [32m✓[39m rejects end time before start time[32m 0[2mms[22m[39m
+     [32m✓[39m rejects an invalid status[32m 0[2mms[22m[39m
+     [32m✓[39m rejects over-long optional text[32m 0[2mms[22m[39m
+[31m     [31m×[31m rejects a missing payload[39m[32m 6[2mms[22m[39m
+       [32m✓[39m rejects non-HH:MM time[32m 0[2mms[22m[39m
+       [32m✓[39m rejects an impossible clock time[32m 0[2mms[22m[39m
+       [32m✓[39m rejects missing time[32m 0[2mms[22m[39m
+       [32m✓[39m validates a clean time[32m 0[2mms[22m[39m
+       [32m✓[39m validates a time range[32m 0[2mms[22m[39m
+       [32m✓[39m rejects an inverted time range[32m 0[2mms[22m[39m
+       [32m✓[39m rejects an equal time range[32m 0[2mms[22m[39m
+       [32m✓[39m validates a class date[32m 0[2mms[22m[39m
+       [32m✓[39m accepts a valid status[32m 0[2mms[22m[39m
+       [32m✓[39m rejects an invalid status[32m 0[2mms[22m[39m
+       [32m✓[39m allows the documented transitions[32m 0[2mms[22m[39m
+       [32m✓[39m rejects a backwards transition[32m 0[2mms[22m[39m
+       [32m✓[39m allows a no-op status update[32m 0[2mms[22m[39m
+       [32m✓[39m allows cancelling a scheduled/completed class[32m 0[2mms[22m[39m
+       [32m✓[39m rejects cancelling an already-cancelled class[32m 0[2mms[22m[39m
+         [32m✓[39m accepts a valid recurring input[32m 0[2mms[22m[39m
+         [32m✓[39m rejects a recurring input with no weekdays[32m 0[2mms[22m[39m
+         [32m✓[39m rejects missing weekdays[32m 0[2mms[22m[39m
+         [32m✓[39m rejects an invalid weekday value[32m 0[2mms[22m[39m
+         [32m✓[39m rejects end date before start date[32m 0[2mms[22m[39m
+         [32m✓[39m rejects inverted times[32m 0[2mms[22m[39m
+         [32m✓[39m rejects missing batch[32m 0[2mms[22m[39m
+[31m         [31m×[31m counts occurrences across weekdays[39m[32m 8[2mms[22m[39m
+         [32m✓[39m counts a single weekday[32m 0[2mms[22m[39m
+         [32m✓[39m returns zero for an inverted range[32m 0[2mms[22m[39m
+         [32m✓[39m returns zero for no weekdays[32m 0[2mms[22m[39m
+         [32m✓[39m accepts a count within the cap[32m 0[2mms[22m[39m
+         [32m✓[39m rejects a count exceeding the cap[32m 0[2mms[22m[39m
+         [32m✓[39m rejects a non-positive count[32m 0[2mms[22m[39m
+         [32m✓[39m exports a valid weekday list[32m 1[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mrejects a missing payload
+[31m[1mError[22m: Calling the test function inside another test function is not allowed. Please put it inside "describe" or "suite" so it can be properly collected.[39m
+[36m [2m❯[22m src/lib/schedule/validation.test.ts:[2m153:3[22m[39m
+    [90m151|[39m   [34mit[39m([32m'rejects a missing payload'[39m[33m,[39m () [33m=>[39m {
+    [90m152|[39m     [34mexpect[39m([34mvalidateScheduleClassInput[39m([35mnull[39m))[33m.[39m[34mtoBe[39m([32m'input is missing'[39m)
+    [90m153|[39m   [34mit[39m([32m'rejects a missing payload'[39m[33m,[39m () [33m=>[39m {
+    [90m   |[39m   [31m^[39m
+    [90m154|[39m     [34mexpect[39m([34mvalidateScheduleClassInput[39m([35mnull[39m))[33m.[39m[34mtoBe[39m([32m'input is missing'[39m)
+    [90m155|[39m   })
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring occurrence counting and cap[2m > [22mcounts occurrences across weekdays
+[31m[1mAssertionError[22m: expected 13 to be 22 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 22[39m
+[31m+ 13[39m
+
+[36m [2m❯[22m src/lib/schedule/validation.test.ts:[2m330:19[22m[39m
+    [90m328|[39m     )
+    [90m329|[39m     [90m// 22 weekdays (M/W/F) in Sep 2026.[39m
+    [90m330|[39m     [34mexpect[39m(count)[33m.[39m[34mtoBe[39m([34m22[39m)
+    [90m   |[39m                   [31m^[39m
+    [90m331|[39m   })
+    [90m332|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m41 passed[39m[22m[90m (43)[39m
+[2m   Start at [22m 13:27:08
+[2m   Duration [22m 640ms[2m (transform 134ms, setup 0ms, import 187ms, tests 35ms, environment 0ms)[22m
+

@@ -1,0 +1,178 @@
+
+> klasify@1.0.0 build
+> next build
+
+▲ Next.js 16.2.12 (Turbopack)
+- Environments: .env.local
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 91s
+  Running TypeScript ...
+  Finished TypeScript in 68s ...
+  Collecting page data using 3 workers ...
+⚠ Using edge runtime on a page currently disables static generation for that page
+  Generating static pages using 3 workers (0/89) ...
+  Generating static pages using 3 workers (22/89) 
+  Generating static pages using 3 workers (44/89) 
+  Generating static pages using 3 workers (66/89) 
+✓ Generating static pages using 3 workers (89/89) in 5.1s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /admissions
+├ ○ /agents
+├ ƒ /api/account
+├ ƒ /api/account/api-keys
+├ ƒ /api/account/api-keys/[id]
+├ ƒ /api/account/invitations
+├ ƒ /api/account/invitations/[id]
+├ ƒ /api/account/members
+├ ƒ /api/account/members/[userId]
+├ ƒ /api/account/transfer-ownership
+├ ƒ /api/admissions
+├ ƒ /api/admissions/[id]
+├ ƒ /api/admissions/[id]/payment
+├ ƒ /api/admissions/[id]/student-profile
+├ ƒ /api/ai-actions/plans
+├ ƒ /api/ai-actions/plans/[id]
+├ ƒ /api/ai-actions/plans/[id]/approve
+├ ƒ /api/ai-actions/plans/[id]/cancel
+├ ƒ /api/ai/autoreply/[conversationId]
+├ ƒ /api/ai/config
+├ ƒ /api/ai/draft
+├ ƒ /api/ai/knowledge
+├ ƒ /api/ai/knowledge/[id]
+├ ƒ /api/ai/knowledge/reindex
+├ ƒ /api/ai/playground
+├ ƒ /api/ai/test
+├ ƒ /api/ai/usage
+├ ƒ /api/attendance/batches/[batchId]/roster
+├ ƒ /api/attendance/batches/[batchId]/session
+├ ƒ /api/attendance/cron
+├ ƒ /api/attendance/overview/today
+├ ƒ /api/attendance/sessions/[sessionId]/finalize
+├ ƒ /api/attendance/students/[admissionId]/history
+├ ƒ /api/automation-rules
+├ ƒ /api/automation-rules/[id]
+├ ƒ /api/automations
+├ ƒ /api/automations/[id]
+├ ƒ /api/automations/[id]/duplicate
+├ ƒ /api/automations/cron
+├ ƒ /api/automations/engine
+├ ƒ /api/batches
+├ ƒ /api/batches/[id]
+├ ƒ /api/contacts/[id]/tags
+├ ƒ /api/copilot
+├ ƒ /api/courses
+├ ƒ /api/courses/[id]
+├ ƒ /api/deals
+├ ƒ /api/deals/[id]
+├ ƒ /api/exam-events
+├ ƒ /api/exam-events/[id]
+├ ƒ /api/exam-events/[id]/results
+├ ƒ /api/exam-events/[id]/roster
+├ ƒ /api/exams
+├ ƒ /api/exams/[id]
+├ ƒ /api/flows
+├ ƒ /api/flows/[id]
+├ ƒ /api/flows/[id]/activate
+├ ƒ /api/flows/[id]/runs
+├ ƒ /api/flows/cron
+├ ƒ /api/flows/templates
+├ ƒ /api/follow-up-queue
+├ ƒ /api/follow-up-queue/[id]
+├ ƒ /api/follow-ups
+├ ƒ /api/follow-ups/[id]
+├ ƒ /api/intelligence/overview
+├ ƒ /api/invitations/[token]/peek
+├ ƒ /api/invitations/[token]/redeem
+├ ƒ /api/pipelines/ensure-default
+├ ƒ /api/quick-replies
+├ ƒ /api/quick-replies/[id]
+├ ƒ /api/schedule
+├ ƒ /api/schedule/[id]
+├ ƒ /api/schedule/[id]/attendance
+├ ƒ /api/schedule/recurring
+├ ƒ /api/schedule/today
+├ ƒ /api/students/[admissionId]/communications
+├ ƒ /api/students/[admissionId]/exam-history
+├ ƒ /api/students/[admissionId]/fees
+├ ƒ /api/students/[admissionId]/follow-up-queue
+├ ƒ /api/students/[admissionId]/overview
+├ ƒ /api/students/[admissionId]/payments
+├ ƒ /api/v1/broadcasts
+├ ƒ /api/v1/broadcasts/[id]
+├ ƒ /api/v1/contacts
+├ ƒ /api/v1/contacts/[id]
+├ ƒ /api/v1/conversations
+├ ƒ /api/v1/conversations/[id]
+├ ƒ /api/v1/conversations/[id]/messages
+├ ƒ /api/v1/me
+├ ƒ /api/v1/messages
+├ ƒ /api/v1/webhooks
+├ ƒ /api/v1/webhooks/[id]
+├ ƒ /api/whatsapp/broadcast
+├ ƒ /api/whatsapp/broadcast/[id]/resume
+├ ƒ /api/whatsapp/config
+├ ƒ /api/whatsapp/config/verify-registration
+├ ƒ /api/whatsapp/media/[mediaId]
+├ ƒ /api/whatsapp/react
+├ ƒ /api/whatsapp/send
+├ ƒ /api/whatsapp/templates/[id]
+├ ƒ /api/whatsapp/templates/submit
+├ ƒ /api/whatsapp/templates/sync
+├ ƒ /api/whatsapp/webhook
+├ ○ /attendance
+├ ○ /auth-error
+├ ƒ /auth/callback
+├ ○ /automation-settings
+├ ○ /automations
+├ ƒ /automations/[id]/edit
+├ ƒ /automations/[id]/logs
+├ ○ /automations/new
+├ ○ /broadcasts
+├ ƒ /broadcasts/[id]
+├ ○ /broadcasts/new
+├ ○ /coaching-catalog
+├ ○ /coaching-catalog/batches
+├ ƒ /coaching-catalog/batches/[id]/edit
+├ ○ /coaching-catalog/batches/new
+├ ○ /coaching-catalog/courses
+├ ƒ /coaching-catalog/courses/[id]/edit
+├ ○ /coaching-catalog/courses/new
+├ ○ /coaching-catalog/exams
+├ ƒ /coaching-catalog/exams/[id]/edit
+├ ○ /coaching-catalog/exams/new
+├ ○ /contacts
+├ ○ /copilot
+├ ○ /dashboard
+├ ○ /exams
+├ ○ /flows
+├ ƒ /flows/[id]
+├ ƒ /flows/[id]/runs
+├ ○ /follow-up-queue
+├ ƒ /follow-ups
+├ ƒ /follow-ups/[id]
+├ ƒ /follow-ups/new
+├ ○ /forgot-password
+├ ƒ /icon
+├ ○ /inbox
+├ ƒ /join/[token]
+├ ○ /login
+├ ○ /notifications
+├ ○ /overview
+├ ○ /pipelines
+├ ○ /reset-password
+├ ○ /schedule
+├ ○ /settings
+├ ○ /signup
+└ ○ /students
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

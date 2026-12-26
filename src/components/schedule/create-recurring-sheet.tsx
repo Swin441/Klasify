@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // CreateRecurringSheet - simple weekly recurring timetable
@@ -159,7 +160,7 @@ export function CreateRecurringSheet({
         instructor: form.instructor.trim() || undefined,
         location: form.location.trim() || undefined,
       };
-      const resp = await fetch('/api/schedule/recurring', {
+      const resp = await apiFetch('/api/schedule/recurring', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

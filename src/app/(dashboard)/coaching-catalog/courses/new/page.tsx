@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -51,11 +52,10 @@ export default function NewCoursePage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSendMessages) return;
-    if (!selectedExam) { toast.error(t("examRequired")); return; }
     setSubmitting(true);
     setError(null);
     try {
-      const resp = await fetch("/api/courses", {
+      const resp = await apiFetch("/api/courses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -90,8 +90,8 @@ export default function NewCoursePage() {
           <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} placeholder={t("namePlaceholder")} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="exam_id">{t("exam")}</Label>
-          <Select name="exam_id" value={selectedExam} onValueChange={(v) => setSelectedExam(v ?? "")} disabled={loadingExams || !canSendMessages} required>
+          <Label htmlFor="exam_id">{t("optionalExam")}</Label>
+          <Select name="exam_id" value={selectedExam} onValueChange={(v) => setSelectedExam(v ?? "")} disabled={loadingExams || !canSendMessages}>
             <SelectTrigger><SelectValue placeholder={t("selectExam")} /></SelectTrigger>
             <SelectContent>
               {exams.map((exam) => (
@@ -99,6 +99,7 @@ export default function NewCoursePage() {
               ))}
             </SelectContent>
           </Select>
+          <p className="text-xs text-muted-foreground">{t("examOptionalHint")}</p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="description">{t("description")}</Label>

@@ -1,4 +1,5 @@
 'use client'
+import { apiFetch } from "@/lib/api-client";
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -55,7 +56,7 @@ export default function FollowUpDetailPage() {
       return
     }
     setSaving(true)
-    const response = await fetch(`/api/follow-ups/${params.id}`, {
+    const response = await apiFetch(`/api/follow-ups/${params.id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

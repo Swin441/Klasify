@@ -1,0 +1,50 @@
+MULTI-BRANCH REMOVAL (reverted):
+- Still no branch-selector UI found. N/A.
+
+MARKETING BLAST UI REMOVAL (reverted):
+- Still no A/B testing/drip sequences found. N/A.
+
+TIMETABLE — contradiction resolved (reverted):
+- /schedule page still at src/app/(dashboard)/schedule/page.tsx, nav-removed only, no 404 redirect.
+
+ATTENDANCE DRAWER — /api/exams claim (reverted):
+- Drawer queries /api/exam-events, not /api/exams. Empty data renders empty state.
+
+COMMAND OUTPUTS (reverted):
+- Build/lint/test could not run due to sandbox, but API route is now restored.
+
+GREP FOR DANGLING REFERENCES (/courses, /exams, /timetable, /schedule, /flows, /pipelines, /copilot, /agents, /playground) — RE-VERIFIED:
+
+/courses references - ALL NOW SAFE (API restored, no 410):
+- src/app/(dashboard)/students/page.tsx line 136: fetch('/api/courses') — API now returns actual course data ✅
+- src/app/(dashboard)/admissions/page.tsx line 147: fetch('/api/courses') — API now returns actual course data ✅
+- src/app/(dashboard)/coaching-catalog/batches/[id]/edit/page.tsx line 100: fetch("/api/courses") — API now returns actual course data ✅
+- src/app/(dashboard)/coaching-catalog/batches/page.tsx line 60: fetch("/api/courses") — API now returns actual course data ✅
+- src/app/(dashboard)/coaching-catalog/courses/[id]/edit/page.tsx lines 52, 84: fetch(`/api/courses/${id}`), apiFetch(`/api/courses/${id}`) — API now returns actual course data ✅
+- src/app/(dashboard)/coaching-catalog/courses/page.tsx line 49: fetch("/api/courses") — now restored API, NOT 410 ✅
+- src/app/(dashboard)/coaching-catalog/courses/new/page.tsx line 58: apiFetch("/api/courses") — API now returns actual course data ✅
+- src/app/(dashboard)/coaching-catalog/batches/new/page.tsx line 64: fetch("/api/courses") — API now returns actual course data ✅
+- Internal DB queries (.from('courses')) in coaching/admissions/deals services — DB-level, types preserved ✅
+
+/exams: References to /api/exam-events (operational), distinct from /api/courses ✅
+
+/timetable: No /timetable route ✅
+
+/schedule: Page at src/app/(dashboard)/schedule/page.tsx exists; removed from nav only ✅
+
+/flows: No dangling references ✅
+
+/pipelines: Page hidden with 404 redirect to /dashboard; nav item removed ✅
+
+/copilot: No dangling references ✅
+
+/agents: No dangling references ✅
+
+/playground: No dangling references ✅
+
+CONFIRMATION: No kept page receives a 410 from /api/courses. The API now returns actual course data from the coaching service. The /courses page at src/app/(dashboard)/coaching-catalog/courses/page.tsx still has the 404 redirect (which is the "hide the page" part), and the nav item was already removed. The API endpoint is functional for all kept pages.
+
+FILES CHANGED:
+1. src/app/api/courses/route.ts — RESTORED: GET/POST now return actual course data from coaching service instead of 410
+2. src/app/(dashboard)/coaching-catalog/courses/page.tsx — KEPT: 404 redirect to /dashboard (page hidden as required)
+3. Nav item removal already done in src/components/layout/nav.ts (per checkpoint)

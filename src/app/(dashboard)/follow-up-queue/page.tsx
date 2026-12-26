@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // Smart Follow-ups (/follow-up-queue) - Phase 10.
@@ -117,7 +118,7 @@ export default function FollowUpQueuePage() {
   async function act(id: string, status: 'completed' | 'dismissed') {
     setBusyId(id);
     try {
-      const resp = await fetch(`/api/follow-up-queue/${id}`, {
+      const resp = await apiFetch(`/api/follow-up-queue/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),

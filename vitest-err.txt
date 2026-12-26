@@ -1,0 +1,96 @@
+[90mstderr[2m | src/app/api/whatsapp/send/route.test.ts[2m > [22m[2mPOST /api/whatsapp/send — role enforcement[2m > [22m[2mrefuses a viewer with 403 and never reaches Meta
+[22m[39mError in WhatsApp send POST: ForbiddenError: This action requires the 'agent' role or higher
+    at requireRole (C:/klasify/src/lib/auth/account.ts:185:11)
+[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
+    at Module.POST (C:/klasify/src/app/api/whatsapp/send/route.ts:35:45)
+    at C:/klasify/src/app/api/whatsapp/send/route.test.ts:301:17
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:20 {
+  status: [33m403[39m
+}
+
+[90mstderr[2m | src/lib/automations/engine.test.ts[2m > [22m[2mrunAutomationsForTrigger — tenant isolation[2m > [22m[2mrefuses to dispatch when the contact is not in the account (GHSA-63cv-2c49-m5v3)
+[22m[39m[automations] contact not in account, refusing dispatch victim-contact-uuid
+
+[90mstderr[2m | src/lib/copilot/service.test.ts[2m > [22m[2mrunCopilot[2m > [22m[2mpropagates unexpected non-provider failures unchanged
+[22m[39m[copilot] loadAiConfig error: Error: decrypt failed
+    at C:/klasify/src/lib/copilot/service.test.ts:422:47
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:302:11
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:26
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel [90m(file:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2323:10[90m)[39m
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2272:10[90m)[39m
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2955:64
+
+[90mstderr[2m | src/lib/smart-followups/service.test.ts[2m > [22m[2mrunRuleForAdmission messaging[2m > [22m[2mpreserves the follow-up and records failure when the send fails (#26, #27)
+[22m[39m[smart-followups] template send failed: Meta unreachable
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: template quick-reply buttons (#478)[2m > [22m[2mstores the tap as an interactive reply, not an unsupported message
+[22m[39m[webhook] reply context parent not found: wamid.BROADCAST1
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: template quick-reply buttons (#478)[2m > [22m[2mroutes the tap to flows and fires the interactive_reply trigger
+[22m[39m[webhook] reply context parent not found: wamid.BROADCAST1
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: template quick-reply buttons (#478)[2m > [22m[2mfalls back to the label when the template button carries no payload
+[22m[39m[webhook] reply context parent not found: wamid.BROADCAST1
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: inbound media is mirrored (#466)[2m > [22m[2mfalls back to the proxy URL when the upload is refused
+[22m[39m[mirror-media] upload failed for 1234567890123456 (image/jpeg): mime type not supported
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: inbound media is mirrored (#466)[2m > [22m[2mfalls back to the proxy URL when the download from Meta throws
+[22m[39m[mirror-media] could not mirror 1234567890123456: Media download failed: 404
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: inbound media is mirrored (#466)[2m > [22m[2mskips media larger than the bucket accepts, without downloading it
+[22m[39m[mirror-media] skipping 999: 41943040 bytes exceeds the 16777216-byte bucket limit
+
+[90mstderr[2m | src/lib/webhooks/deliver.test.ts[2m > [22m[2mdispatchWebhookEvent[2m > [22m[2mrecords an atomic failure (RPC) when the endpoint errors
+[22m[39m[webhooks] delivery to b failed: endpoint responded 500
+
+[90mstderr[2m | src/lib/webhooks/deliver.test.ts[2m > [22m[2mdispatchWebhookEvent[2m > [22m[2mblocks a non-public target (SSRF guard) without fetching
+[22m[39m[webhooks] refusing non-public delivery target for c
+
+[90mstderr[2m | src/lib/auth/account.test.ts[2m > [22m[2mgetCurrentAccount[2m > [22m[2mmaps a profiles query error to 'Could not load account context'
+[22m[39m[getCurrentAccount] profile fetch error: { code: [32m'PGRST200'[39m }
+
+[90mstderr[2m | src/lib/auth/account.test.ts[2m > [22m[2mgetCurrentAccount[2m > [22m[2mmaps an accounts query error to 'Could not load account context'
+[22m[39m[getCurrentAccount] account fetch error: { code: [32m'PGRST200'[39m }
+
+[90mstderr[2m | src/lib/contacts/tag-events.test.ts[2m > [22m[2maddContactTagAndDispatch[2m > [22m[2madds the tag but cuts a chain at the configured depth limit
+[22m[39m[automations] tag_added chain depth limit reached {
+  accountId: [32m'account-1'[39m,
+  contactId: [32m'contact-1'[39m,
+  tagId: [32m'tag-1'[39m,
+  depth: [33m3[39m
+}
+
+[90mstderr[2m | src/lib/contacts/tag-events.test.ts[2m > [22m[2maddContactTagAndDispatch[2m > [22m[2mcuts an A-to-B-to-A tag chain before it can loop forever
+[22m[39m[automations] tag_added chain depth limit reached {
+  accountId: [32m'account-1'[39m,
+  contactId: [32m'contact-1'[39m,
+  tagId: [32m'tag-b'[39m,
+  depth: [33m3[39m
+}
+
+[90mstderr[2m | src/lib/whatsapp/broadcast-core.test.ts[2m > [22m[2mcreateBroadcast atomicity (#370)[2m > [22m[2mthrows and leaves no orphaned parent when the atomic create fails
+[22m[39m[broadcast-core] create broadcast error: { message: [32m'recipient insert failed'[39m }
+
+[90mstderr[2m | src/lib/ai/usage.test.ts[2m > [22m[2mlogAiUsage[2m > [22m[2mnever throws when the insert errors
+[22m[39m[ai usage] log insert failed: { message: [32m'boom'[39m }
+
+[90mstderr[2m | src/lib/whatsapp/webhook-signature.test.ts[2m > [22m[2mverifyMetaWebhookSignature[2m > [22m[2mfail-closed when secret is missing[2m > [22m[2mrejects even a correctly-formed signature when no secret is configured
+[22m[39m[webhook] META_APP_SECRET is not set — rejecting request. Configure the env var (Meta → App Settings → Basic → App Secret) to enable signature verification.
+
+[90mstderr[2m | src/lib/coaching/admissions-rls.integration.test.ts
+[22m[39mSkipping coaching admissions RLS integration tests: apply migration 042 and set RUN_COACHING_RLS=true.
+
+[90mstderr[2m | src/lib/rls.integration.test.ts
+[22m[39mSkipping live RLS integration tests: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY are required.
+
+[90mstderr[2m | src/lib/coaching/rls.integration.test.ts
+[22m[39mSkipping coaching RLS integration tests: apply migration 041 and set RUN_COACHING_RLS=true.
+
+[90mstderr[2m | src/lib/follow-ups/rls.integration.test.ts
+[22m[39mSkipping follow-up RLS integration tests: apply migration 040 and set RUN_FOLLOW_UP_RLS=true.
+

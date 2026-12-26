@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // Record Payment sheet on top of POST /api/admissions/[id]/payment.
 // The endpoint's PaymentInput.amount_paid is the NEW cumulative total
@@ -98,7 +99,7 @@ export function RecordPaymentSheet({
       // amount_paid carries the NEW cumulative total; optional fields
       // are only sent when filled so omitted values keep their stored
       // state (PATCH-style semantics on the payment endpoint).
-      const resp = await fetch(`/api/admissions/${admission.id}/payment`, {
+      const resp = await apiFetch(`/api/admissions/${admission.id}/payment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

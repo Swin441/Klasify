@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -62,7 +63,7 @@ export default function ExamsPage() {
     if (!remainingId) return;
     setRemoving(true);
     try {
-      const resp = await fetch(`/api/exams/${remainingId}`, { method: "DELETE" });
+      const resp = await apiFetch(`/api/exams/${remainingId}`, { method: "DELETE" });
       if (!resp.ok) {
         const body = await resp.json();
         throw new Error(body?.error ?? `HTTP ${resp.status}`);

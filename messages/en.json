@@ -54,7 +54,6 @@
     "automation": "Automation",
     "messageAutomations": "Message Automations",
     "aiAssistant": "AI Assistant",
-    "aiCopilot": "AI Copilot",
 
     "settings": "Settings",
     "beta": "Beta",
@@ -371,9 +370,11 @@
     "selectCourse": "Select a course",
     "selectMode": "Select mode",
     "selectStatus": "Select status",
-    "examRequired": "Exam is required",
+    "optionalExam": "Exam (optional)",
+    "examOptionalHint": "Optional — link this course to an exam, or leave it blank for a standalone course.",
+    "examFilterHint": "Optional — filter courses by exam, or leave blank to see all courses.",
     "courseRequired": "Course is required",
-    "noCoursesForExam": "No courses under this exam yet",
+    "noCoursesForExam": "No courses available",
     "create": "Create",
     "creating": "Creating...",
     "save": "Save",
@@ -404,7 +405,7 @@
     "noExams": "No exams yet",
     "noExamsHint": "Create your first exam to start building your coaching catalog.",
     "noCourses": "No courses yet",
-    "noCoursesHint": "Create a course and connect it to an exam.",
+    "noCoursesHint": "Create your first course to begin building your coaching catalog.",
     "noBatches": "No batches yet",
     "noBatchesHint": "Create a batch and connect it to a course.",
     "deleteExamConfirm": "Delete this exam?",
@@ -414,6 +415,7 @@
     "deleteBatchConfirm": "Delete this batch?",
     "deleteBatchHint": "This action cannot be undone."
   },
+
   "Contacts": {
     "page": {
       "title": "Contacts",
@@ -697,7 +699,6 @@
       "selectExam": "Select exam",
       "selectCourse": "Select course",
       "selectBatch": "Select batch",
-      "selectExamFirst": "Select an exam first",
       "selectCourseFirst": "Select a course first",
       "loadingOptions": "Loading…",
       "noCourses": "No courses available for this exam.",
@@ -1469,7 +1470,7 @@
       "labelTooLong": "Label must be {max} characters or fewer",
       "copied": "Invite link copied",
       "clipboardBlocked": "Clipboard blocked — copy the link manually",
-      "whatsappMessage": "Join {accountName} on wacrm using this link (valid for {expiresInDays} days): {url}"
+      "whatsappMessage": "Join {accountName} on Klasify using this link (valid for {expiresInDays} days): {url}"
     },
     "tagsAndFields": {
       "title": "Fields & tags",
@@ -1589,8 +1590,8 @@
       "submitApproval": "Submit for Approval",
       
       "deleteDialogTitle": "Delete template?",
-      "deleteMetaDesc": "\"{name}\" will be deleted from Meta and from wacrm. Active broadcasts using this template will start failing on their next send. This can't be undone.",
-      "deleteLocalDesc": "\"{name}\" will be deleted from wacrm. It was never submitted to Meta, so no remote cleanup is needed.",
+      "deleteMetaDesc": "\"{name}\" will be deleted from Meta and from Klasify. Active broadcasts using this template will start failing on their next send. This can't be undone.",
+      "deleteLocalDesc": "\"{name}\" will be deleted from Klasify. It was never submitted to Meta, so no remote cleanup is needed.",
       "deleting": "Deleting…",
       "delete": "Delete",
       
@@ -1632,7 +1633,7 @@
       "notConnected": "Not Connected",
       "connectedDesc": "Your access token authenticates with Meta. See Registration status below for whether webhooks are actually wired.",
       "notConnectedDesc": "Configure your Meta API credentials below to connect your WhatsApp Business account.",
-      "registered": "Registered — Meta will deliver events to wacrm",
+      "registered": "Registered — Meta will deliver events to Klasify",
       "notRegistered": "Not registered — Meta will not deliver events",
       "verifyWithMeta": "Verify with Meta",
       "subscribedSince": "Subscribed since {date}. Click Verify with Meta if events stop arriving.",
@@ -1656,7 +1657,7 @@
       "twoStepPin": "Two-step verification PIN",
       "optional": "(optional)",
       "pinPlaceholder": "6-digit PIN from Meta WhatsApp Manager",
-      "pinHint": "Needed only to wire inbound messages for a production number. Set it in Meta Business Manager → WhatsApp Accounts → Phone Numbers → Two-step verification, then paste it here so wacrm can subscribe the number — otherwise Meta routes inbound events to whichever app last claimed it (the symptom that hits second numbers under a shared WABA). Meta test numbers have no PIN and are pre-registered — leave this blank for them. Leaving it blank also keeps an existing registration untouched.",
+      "pinHint": "Needed only to wire inbound messages for a production number. Set it in Meta Business Manager → WhatsApp Accounts → Phone Numbers → Two-step verification, then paste it here so Klasify can subscribe the number — otherwise Meta routes inbound events to whichever app last claimed it (the symptom that hits second numbers under a shared WABA). Meta test numbers have no PIN and are pre-registered — leave this blank for them. Leaving it blank also keeps an existing registration untouched.",
       "webhookTitle": "Webhook Configuration",
       "webhookDesc": "Use this URL as your webhook callback in the Meta App Dashboard.",
       "webhookUrl": "Webhook Callback URL",
@@ -1829,7 +1830,7 @@
     },
     "aiConfig": {
       "title": "Agent setup",
-      "description": "Bring your own OpenAI or Anthropic key. wacrm calls the provider directly with your key — no per-seat AI fees, and your data stays yours. This powers AI-drafted replies in the inbox, the auto-reply bot, and the Playground.",
+      "description": "Bring your own OpenAI or Anthropic key. Klasify calls the provider directly with your key — no per-seat AI fees, and your data stays yours. This powers AI-drafted replies in the inbox, the auto-reply bot, and the Playground.",
       "adminOnlyConfig": "Only admins and owners can change the AI configuration.",
       "loadFailed": "Failed to load AI configuration",
       "providerAndKey": "Provider & key",

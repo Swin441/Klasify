@@ -1,0 +1,189 @@
+
+> klasify@1.0.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90mC:/klasify[39m
+
+[90mstderr[2m | src/lib/coaching/admissions-rls.integration.test.ts
+[22m[39mSkipping coaching admissions RLS integration tests: apply migration 042 and set RUN_COACHING_RLS=true.
+
+ [2m[90m↓[39m[22m src/lib/coaching/admissions-rls.integration.test.ts [2m([22m[2m15 tests[22m[2m | [22m[33m15 skipped[39m[2m)[22m
+ [32m✓[39m src/i18n/icu-safety.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 3803[2mms[22m[39m
+     [33m[2m✓[22m[39m every {{…}} / raw-HTML message is consumed via t.raw() or t.rich() [33m 3796[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/registration.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 425[2mms[22m[39m
+ [32m✓[39m src/lib/media/blob-cache.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 339[2mms[22m[39m
+[90mstderr[2m | src/lib/automations/engine.test.ts[2m > [22m[2mrunAutomationsForTrigger — tenant isolation[2m > [22m[2mrefuses to dispatch when the contact is not in the account (GHSA-63cv-2c49-m5v3)
+[22m[39m[automations] contact not in account, refusing dispatch victim-contact-uuid
+
+ [32m✓[39m src/lib/automations/engine.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 525[2mms[22m[39m
+[90mstderr[2m | src/app/api/whatsapp/send/route.test.ts[2m > [22m[2mPOST /api/whatsapp/send — role enforcement[2m > [22m[2mrefuses a viewer with 403 and never reaches Meta
+[22m[39mError in WhatsApp send POST: ForbiddenError: This action requires the 'agent' role or higher
+    at requireRole (C:/klasify/src/lib/auth/account.ts:185:11)
+[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
+    at Module.POST (C:/klasify/src/app/api/whatsapp/send/route.ts:35:45)
+    at C:/klasify/src/app/api/whatsapp/send/route.test.ts:301:17
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:20 {
+  status: [33m403[39m
+}
+
+ [32m✓[39m src/app/api/whatsapp/send/route.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 260[2mms[22m[39m
+[90mstdout[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: idempotent insert (#367)[2m > [22m[2ma replayed delivery is a no-op: no unread bump, no fan-out
+[22m[39m[webhook] duplicate inbound message ignored (idempotent replay): wamid.TEST1
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: template quick-reply buttons (#478)[2m > [22m[2mstores the tap as an interactive reply, not an unsupported message
+[22m[39m[webhook] reply context parent not found: wamid.BROADCAST1
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: template quick-reply buttons (#478)[2m > [22m[2mroutes the tap to flows and fires the interactive_reply trigger
+[22m[39m[webhook] reply context parent not found: wamid.BROADCAST1
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: template quick-reply buttons (#478)[2m > [22m[2mfalls back to the label when the template button carries no payload
+[22m[39m[webhook] reply context parent not found: wamid.BROADCAST1
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: inbound media is mirrored (#466)[2m > [22m[2mfalls back to the proxy URL when the upload is refused
+[22m[39m[mirror-media] upload failed for 1234567890123456 (image/jpeg): mime type not supported
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: inbound media is mirrored (#466)[2m > [22m[2mfalls back to the proxy URL when the download from Meta throws
+[22m[39m[mirror-media] could not mirror 1234567890123456: Media download failed: 404
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: inbound media is mirrored (#466)[2m > [22m[2mskips media larger than the bucket accepts, without downloading it
+[22m[39m[mirror-media] skipping 999: 41943040 bytes exceeds the 16777216-byte bucket limit
+
+ [32m✓[39m src/app/api/whatsapp/webhook/route.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 604[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/meta-api.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 390[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-lifecycle.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 325[2mms[22m[39m
+ [32m✓[39m src/lib/currency.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 281[2mms[22m[39m
+ [32m✓[39m src/lib/api/v1/pagination.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 263[2mms[22m[39m
+ [32m✓[39m src/lib/admissions/ui.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 194[2mms[22m[39m
+ [32m✓[39m src/app/api/contacts/[id]/tags/route.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 236[2mms[22m[39m
+ [32m✓[39m src/lib/auth/invitations.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 288[2mms[22m[39m
+ [32m✓[39m src/lib/flows/layout.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 104[2mms[22m[39m
+ [32m✓[39m src/lib/follow-ups/validation.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 170[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-validators.test.ts [2m([22m[2m40 tests[22m[2m)[22m[32m 154[2mms[22m[39m
+ [32m✓[39m src/lib/flows/edges.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-body.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 295[2mms[22m[39m
+ [32m✓[39m src/lib/rate-limit.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 309[2mms[22m[39m
+ [32m✓[39m src/components/ui/dropdown-menu-group-label.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1071[2mms[22m[39m
+     [33m[2m✓[22m[39m throws when rendered without a group (the #336 crash) [33m 559[2mms[22m[39m
+     [33m[2m✓[22m[39m renders when wrapped in a DropdownMenuGroup (the fix) [33m 486[2mms[22m[39m
+ [32m✓[39m src/lib/media/filename.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 186[2mms[22m[39m
+ [32m✓[39m src/lib/auth/api-context.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/send-message.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 269[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/broadcast-resume.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 268[2mms[22m[39m
+ [32m✓[39m src/lib/ai/auto-reply.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1296[2mms[22m[39m
+     [33m[2m✓[22m[39m grounds the reply in retrieved knowledge [33m 403[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/encryption.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 130[2mms[22m[39m
+[90mstderr[2m | src/lib/webhooks/deliver.test.ts[2m > [22m[2mdispatchWebhookEvent[2m > [22m[2mrecords an atomic failure (RPC) when the endpoint errors
+[22m[39m[webhooks] delivery to b failed: endpoint responded 500
+
+[90mstderr[2m | src/lib/webhooks/deliver.test.ts[2m > [22m[2mdispatchWebhookEvent[2m > [22m[2mblocks a non-public target (SSRF guard) without fetching
+[22m[39m[webhooks] refusing non-public delivery target for c
+
+ [32m✓[39m src/lib/webhooks/deliver.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+[90mstderr[2m | src/lib/whatsapp/broadcast-core.test.ts[2m > [22m[2mcreateBroadcast atomicity (#370)[2m > [22m[2mthrows and leaves no orphaned parent when the atomic create fails
+[22m[39m[broadcast-core] create broadcast error: { message: [32m'recipient insert failed'[39m }
+
+ [32m✓[39m src/lib/whatsapp/broadcast-core.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 139[2mms[22m[39m
+[90mstderr[2m | src/lib/auth/account.test.ts[2m > [22m[2mgetCurrentAccount[2m > [22m[2mmaps a profiles query error to 'Could not load account context'
+[22m[39m[getCurrentAccount] profile fetch error: { code: [32m'PGRST200'[39m }
+
+[90mstderr[2m | src/lib/auth/account.test.ts[2m > [22m[2mgetCurrentAccount[2m > [22m[2mmaps an accounts query error to 'Could not load account context'
+[22m[39m[getCurrentAccount] account fetch error: { code: [32m'PGRST200'[39m }
+
+ [32m✓[39m src/lib/auth/account.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 282[2mms[22m[39m
+ [32m✓[39m src/lib/dashboard/date-utils.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m src/lib/ai/generate.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m src/lib/flows/validate.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 109[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-header-handle.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m src/lib/api/v1/contacts.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 116[2mms[22m[39m
+ [32m✓[39m src/middleware.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+ [32m✓[39m src/lib/api-keys/keys.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 168[2mms[22m[39m
+ [32m✓[39m src/lib/coaching/validation.test.ts [2m([22m[2m42 tests[22m[2m)[22m[32m 148[2mms[22m[39m
+ [32m✓[39m src/lib/ai/embeddings.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+ [32m✓[39m src/lib/ai/knowledge.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m src/lib/api-keys/scopes.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/lib/flows/dispatch.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 319[2mms[22m[39m
+ [32m✓[39m src/lib/webhooks/ssrf.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 105[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-send-builder.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 424[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/mirror-inbound-media.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 391[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-webhook.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 305[2mms[22m[39m
+ [32m✓[39m src/lib/automations/validate.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 250[2mms[22m[39m
+ [32m✓[39m src/i18n/messages.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m src/lib/conversations/reopen.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/phone-utils.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 127[2mms[22m[39m
+[90mstderr[2m | src/lib/contacts/tag-events.test.ts[2m > [22m[2maddContactTagAndDispatch[2m > [22m[2madds the tag but cuts a chain at the configured depth limit
+[22m[39m[automations] tag_added chain depth limit reached {
+  accountId: [32m'account-1'[39m,
+  contactId: [32m'contact-1'[39m,
+  tagId: [32m'tag-1'[39m,
+  depth: [33m3[39m
+}
+
+[90mstderr[2m | src/lib/contacts/tag-events.test.ts[2m > [22m[2maddContactTagAndDispatch[2m > [22m[2mcuts an A-to-B-to-A tag chain before it can loop forever
+[22m[39m[automations] tag_added chain depth limit reached {
+  accountId: [32m'account-1'[39m,
+  contactId: [32m'contact-1'[39m,
+  tagId: [32m'tag-b'[39m,
+  depth: [33m3[39m
+}
+
+ [32m✓[39m src/lib/contacts/tag-events.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 91[2mms[22m[39m
+ [32m✓[39m src/lib/automations/builder-tree.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m src/lib/flows/engine.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+ [32m✓[39m src/lib/auth/roles.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/meta-api.resumable.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32m✓[39m src/lib/admissions/validation.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/lib/contacts/dedupe.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+[90mstderr[2m | src/lib/ai/usage.test.ts[2m > [22m[2mlogAiUsage[2m > [22m[2mnever throws when the insert errors
+[22m[39m[ai usage] log insert failed: { message: [32m'boom'[39m }
+
+ [32m✓[39m src/lib/ai/usage.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/lib/contacts/tag-write.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/meta-api.media.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/lib/presence.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/interactive.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+[90mstderr[2m | src/lib/whatsapp/webhook-signature.test.ts[2m > [22m[2mverifyMetaWebhookSignature[2m > [22m[2mfail-closed when secret is missing[2m > [22m[2mrejects even a correctly-formed signature when no secret is configured
+[22m[39m[webhook] META_APP_SECRET is not set — rejecting request. Configure the env var (Meta → App Settings → Basic → App Secret) to enable signature verification.
+
+ [32m✓[39m src/lib/whatsapp/webhook-signature.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/deals/validation.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m src/lib/storage/upload-media.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/resolve-conversation.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/lib/flows/fallback.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/lib/media/gallery.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/components/flows/flow-editor-state.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 155[2mms[22m[39m
+ [32m✓[39m src/lib/pipelines/service.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-components.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/lib/contacts/parse-contact-csv.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/lib/inbox/conversations.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/lib/webhooks/endpoints.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/lib/webhooks/events.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/lib/ai/chunk.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/components/flows/shared.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/lib/broadcast-status.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/webhooks/sign.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/broadcast-retry.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/ai/handoff.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/lib/api/v1/conversations.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/ai/context.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/ai/config.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-status-normalize.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/ai/query.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+[90mstderr[2m | src/lib/coaching/rls.integration.test.ts
+[22m[39mSkipping coaching RLS integration tests: apply migration 041 and set RUN_COACHING_RLS=true.
+
+ [2m[90m↓[39m[22m src/lib/coaching/rls.integration.test.ts [2m([22m[2m11 tests[22m[2m | [22m[33m11 skipped[39m[2m)[22m
+[90mstderr[2m | src/lib/rls.integration.test.ts
+[22m[39mSkipping live RLS integration tests: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY are required.
+
+ [2m[90m↓[39m[22m src/lib/rls.integration.test.ts [2m([22m[2m5 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m
+[90mstderr[2m | src/lib/follow-ups/rls.integration.test.ts
+[22m[39mSkipping follow-up RLS integration tests: apply migration 040 and set RUN_FOLLOW_UP_RLS=true.
+
+ [2m[90m↓[39m[22m src/lib/follow-ups/rls.integration.test.ts [2m([22m[2m3 tests[22m[2m | [22m[33m3 skipped[39m[2m)[22m
+
+[2m Test Files [22m [1m[32m85 passed[39m[22m[2m | [22m[33m4 skipped[39m[90m (89)[39m
+[2m      Tests [22m [1m[32m925 passed[39m[22m[2m | [22m[33m34 skipped[39m[90m (959)[39m
+[2m   Start at [22m 11:21:08
+[2m   Duration [22m 150.18s[2m (transform 16.83s, setup 0ms, import 126.21s, tests 16.91s, environment 152ms)[22m
+

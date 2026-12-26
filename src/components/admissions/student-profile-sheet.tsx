@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // Student Profile sheet — view/create/update through the existing
 // GET/PATCH /api/admissions/[id]/student-profile endpoints.
@@ -148,7 +149,7 @@ export function StudentProfileSheet({
       // PATCH is an upsert on (account_id, admission_id): a first save
       // creates the profile, later saves update it. Omitted graduation
       // year keeps its stored value instead of clearing it.
-      const resp = await fetch(
+      const resp = await apiFetch(
         `/api/admissions/${admissionId}/student-profile`,
         {
           method: 'PATCH',

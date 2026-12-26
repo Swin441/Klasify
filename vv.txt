@@ -1,0 +1,52 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90mC:/klasify[39m
+
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22maccepts a valid single class
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22maccepts optional metadata fields
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22maccepts an explicit valid status
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mrejects an invalid batch ID
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mrejects a missing batch ID
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mrejects a missing date
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mrejects an invalid date
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mrejects an invalid start time
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mrejects start at or after end time
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mrejects end time before start time
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mrejects an invalid status
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mrejects over-long optional text
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mrejects a missing payload
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mtime and date validators[2m > [22mrejects non-HH:MM time
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mtime and date validators[2m > [22mrejects an impossible clock time
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mtime and date validators[2m > [22mrejects missing time
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mtime and date validators[2m > [22mvalidates a clean time
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mtime and date validators[2m > [22mvalidates a time range
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mtime and date validators[2m > [22mrejects an inverted time range
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mtime and date validators[2m > [22mrejects an equal time range
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mtime and date validators[2m > [22mvalidates a class date
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22maccepts a valid status
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrejects an invalid status
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mallows the documented transitions
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrejects a backwards transition
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mallows a no-op status update
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mallows cancelling a scheduled/completed class
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrejects cancelling an already-cancelled class
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring schedule validation[2m > [22maccepts a valid recurring input
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring schedule validation[2m > [22mrejects a recurring input with no weekdays
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring schedule validation[2m > [22mrejects missing weekdays
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring schedule validation[2m > [22mrejects an invalid weekday value
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring schedule validation[2m > [22mrejects end date before start date
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring schedule validation[2m > [22mrejects inverted times
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring schedule validation[2m > [22mrejects missing batch
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring occurrence counting and cap[2m > [22mcounts occurrences across weekdays
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring occurrence counting and cap[2m > [22mcounts a single weekday
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring occurrence counting and cap[2m > [22mreturns zero for an inverted range
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring occurrence counting and cap[2m > [22mreturns zero for no weekdays
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring occurrence counting and cap[2m > [22maccepts a count within the cap
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring occurrence counting and cap[2m > [22mrejects a count exceeding the cap
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring occurrence counting and cap[2m > [22mrejects a non-positive count
+ [2m[90m↓[39m[22m src/lib/schedule/validation.test.ts[2m > [22mvalidateScheduleClassInput - single class[2m > [22mstatus lifecycle[2m > [22mrecurring occurrence counting and cap[2m > [22mexports a valid weekday list
+
+[2m Test Files [22m [33m1 skipped[39m[90m (1)[39m
+[2m      Tests [22m [33m43 skipped[39m[90m (43)[39m
+[2m   Start at [22m 13:26:52
+[2m   Duration [22m 576ms[2m (transform 134ms, setup 0ms, import 185ms, tests 0ms, environment 0ms)[22m
+

@@ -1,6 +1,7 @@
 'use client'
+import { apiFetch } from "@/lib/api-client";
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { Send, Bot, Sparkles, AlertCircle, RefreshCw, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -8,11 +9,19 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/dashboard/skeleton'
 import type { CopilotResponse, CopilotInsight, CopilotAction } from '@/lib/copilot/types'
+import type { AiActionPlanRecord } from '@/lib/ai-actions/types'
+import { ActionPlanCard } from '@/components/ai-actions/action-plan-card'
+import { useAuth } from '@/hooks/use-auth'
 
 interface ChatMessage {
   role: 'user' | 'assistant'
   content: string
   timestamp: number
+}
+
+interface ActionPlanRef {
+  planId: string
+  plan: AiActionPlanRecord
 }
 
 const SUGGESTED_QUESTIONS = [
@@ -46,16 +55,18 @@ const ACTION_ICONS: Record<CopilotAction['type'], React.ComponentType<{ classNam
 }
 
 export default function CopilotPage() {
+  const { canSendMessages, accountId } = useAuth()
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [configured, setConfigured] = useState<boolean | null>(null)
   const [lastResponse, setLastResponse] = useState<CopilotResponse | null>(null)
+  const [actionPlan, setActionPlan] = useState<ActionPlanRef | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const scrollToBottomRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => { scrollToBottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
+  useEffect(() => { scrollToBottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, actionPlan])
 
   useEffect(() => {
     let cancelled = true
@@ -80,6 +91,60 @@ export default function CopilotPage() {
     return () => { cancelled = false }
   }, [])
 
+  const refreshActionPlan = useCallback(async (planId: string) => {
+    if (!accountId) return
+    try {
+      const res = await fetch(`/api/ai-actions/plans/${planId}`)
+      if (!res.ok) return
+      const data = (await res.json().catch(() => null)) as
+        | { plan?: AiActionPlanRecord }
+        | null
+      if (data?.plan) {
+        setActionPlan({ planId, plan: data.plan })
+      }
+    } catch {
+      // Network errors are silent — the card will refresh on the next user action.
+    }
+  }, [accountId])
+
+  async function handleApprove(planId: string): Promise<void> {
+    const res = await apiFetch(`/api/ai-actions/plans/${planId}/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    })
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string }
+      throw new Error(data.error ?? 'Failed to approve plan')
+    }
+    const data = (await res.json().catch(() => null)) as
+      | { plan?: AiActionPlanRecord }
+      | null
+    if (data?.plan) {
+      setActionPlan({ planId, plan: data.plan })
+    } else {
+      await refreshActionPlan(planId)
+    }
+  }
+
+  async function handleCancel(planId: string): Promise<void> {
+    const res = await apiFetch(`/api/ai-actions/plans/${planId}/cancel`, {
+      method: 'POST',
+    })
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string }
+      throw new Error(data.error ?? 'Failed to cancel plan')
+    }
+    const data = (await res.json().catch(() => null)) as
+      | { plan?: AiActionPlanRecord }
+      | null
+    if (data?.plan) {
+      setActionPlan({ planId, plan: data.plan })
+    } else {
+      await refreshActionPlan(planId)
+    }
+  }
+
   function handleSuggestedClick(question: string) {
     setInput(question)
     textareaRef.current?.focus()
@@ -92,11 +157,12 @@ export default function CopilotPage() {
 
     setIsLoading(true)
     setError(null)
+    setActionPlan(null)
     setMessages((prev) => [...prev, { role: 'user', content: trimmed, timestamp: Date.now() }])
     setInput('')
 
     try {
-      const res = await fetch('/api/copilot', {
+      const res = await apiFetch('/api/copilot', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: trimmed }),
@@ -110,9 +176,30 @@ export default function CopilotPage() {
         throw new Error('Failed to get a response')
       }
 
-      const response: CopilotResponse = await res.json()
+      const raw = (await res.json().catch(() => null)) as
+        | (CopilotResponse & {
+            kind?: string
+            actionPlan?: { planId: string; plan?: AiActionPlanRecord }
+            error?: string
+          })
+        | null
+      const response: CopilotResponse = raw ?? {
+        summary: '',
+        answer: '',
+        insights: [],
+        actions: [],
+        domains: [],
+      }
       setMessages((prev) => [...prev, { role: 'assistant', content: response.answer, timestamp: Date.now() }])
       setLastResponse(response)
+      if (raw?.kind === 'action_plan' && raw.actionPlan?.planId) {
+        const planId = raw.actionPlan.planId
+        if (raw.actionPlan.plan) {
+          setActionPlan({ planId, plan: raw.actionPlan.plan })
+        } else {
+          await refreshActionPlan(planId)
+        }
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
     } finally {
@@ -137,7 +224,7 @@ export default function CopilotPage() {
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold text-foreground">AI Copilot</h1>
+            <h1 className="text-xl font-semibold text-foreground">Klasify AI</h1>
             <p className="text-sm text-muted-foreground">
               Ask about students, attendance, fees, exams, or follow-ups.
             </p>
@@ -160,6 +247,18 @@ export default function CopilotPage() {
         {messages.map((msg, i) => (
           <MessageBubble key={i} message={msg} response={msg.role === 'assistant' ? lastResponse : null} />
         ))}
+
+        {actionPlan && (
+          <div className="mx-auto mb-4 max-w-2xl">
+            <ActionPlanCard
+              plan={actionPlan.plan}
+              canApprove={canSendMessages}
+              onApprove={handleApprove}
+              onCancel={handleCancel}
+              onRefresh={(planId) => refreshActionPlan(planId)}
+            />
+          </div>
+        )}
 
         {isLoading && <ThinkingIndicator />}
 
@@ -259,7 +358,7 @@ function NotConfiguredState() {
   return (
     <div className="rounded-lg border border-border bg-card/40 p-4 text-center">
       <Bot className="mx-auto mb-2 h-8 w-8 text-muted-foreground" />
-      <p className="text-sm font-medium text-foreground">AI Copilot is not configured</p>
+      <p className="text-sm font-medium text-foreground">Klasify AI is not configured</p>
       <p className="mt-1 text-xs text-muted-foreground">
         Add your provider key in Settings → AI Assistant to start asking questions.
       </p>

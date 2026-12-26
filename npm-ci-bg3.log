@@ -1,0 +1,21 @@
+
+added 681 packages, and audited 682 packages in 11m
+
+246 packages are looking for funding
+  run `npm fund` for details
+
+35 vulnerabilities (20 moderate, 12 high, 3 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm warn allow-scripts 3 packages have install scripts not yet covered by allowScripts:
+npm warn allow-scripts   @parcel/watcher@2.5.6 (install: node scripts/build-from-source.js)
+npm warn allow-scripts   @swc/core@1.15.43 (postinstall: node postinstall.js)
+npm warn allow-scripts   unrs-resolver@1.11.1 (postinstall: napi-postinstall unrs-resolver 1.11.1 check)
+npm warn allow-scripts
+npm warn allow-scripts Run `npm approve-scripts --allow-scripts-pending` to review, or `npm approve-scripts <pkg>` to allow.

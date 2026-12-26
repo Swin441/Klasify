@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // Automation settings (/automation-settings) - Phase 10.
@@ -163,7 +164,7 @@ export default function AutomationSettingsPage() {
         body['threshold'] =
           draft.threshold.trim() === '' ? null : Number(draft.threshold.trim());
       }
-      const resp = await fetch(`/api/automation-rules/${rule.id}`, {
+      const resp = await apiFetch(`/api/automation-rules/${rule.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

@@ -1,0 +1,6 @@
+npm error code ENOTEMPTY
+npm error syscall rmdir
+npm error path C:\klasify\node_modules\d3-format\locale
+npm error errno -4051
+npm error ENOTEMPTY: directory not empty, rmdir 'C:\klasify\node_modules\d3-format\locale'
+npm error A complete log of this run can be found in: C:\Users\ilias\AppData\Local\npm-cache\_logs\2026-12-03T07_15_47_003Z-debug-0.log

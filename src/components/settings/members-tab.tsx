@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // MembersTab — Settings → Members
@@ -193,7 +194,7 @@ export function MembersTab() {
       ),
     );
     try {
-      const res = await fetch(`/api/account/members/${member.user_id}`, {
+      const res = await apiFetch(`/api/account/members/${member.user_id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role: nextRole }),
@@ -232,7 +233,7 @@ export function MembersTab() {
     if (!removingMember) return;
     setPendingMemberAction(removingMember.user_id);
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `/api/account/members/${removingMember.user_id}`,
         { method: 'DELETE' },
       );
@@ -256,7 +257,7 @@ export function MembersTab() {
 
   async function handleRevoke(invite: Invitation) {
     try {
-      const res = await fetch(`/api/account/invitations/${invite.id}`, {
+      const res = await apiFetch(`/api/account/invitations/${invite.id}`, {
         method: 'DELETE',
       });
       if (!res.ok) {

@@ -1,0 +1,53 @@
+
+ RUN  v4.1.10 C:/klasify
+
+ ✓ src/lib/students/ui.test.ts (17 tests) 96ms
+ ✓ src/lib/smart-followups/ui.test.ts (14 tests) 74ms
+ ✓ src/lib/intelligence/service.test.ts (27 tests) 114ms
+ ✓ src/lib/students/overview.test.ts (8 tests) 74ms
+stderr | src/lib/copilot/service.test.ts > runCopilot > propagates unexpected non-provider failures unchanged
+[copilot] loadAiConfig error: Error: decrypt failed
+    at C:/klasify/src/lib/copilot/service.test.ts:422:47
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:302:11
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:26
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel [90m(file:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2323:10[90m)[39m
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2272:10[90m)[39m
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2955:64
+
+ ✓ src/lib/copilot/service.test.ts (13 tests) 66ms
+ ✓ src/lib/exams/service.test.ts (19 tests) 49ms
+stderr | src/lib/smart-followups/service.test.ts > runRuleForAdmission messaging > preserves the follow-up and records failure when the send fails (#26, #27)
+[smart-followups] template send failed: Meta unreachable
+
+ ✓ src/lib/smart-followups/service.test.ts (23 tests) 55ms
+stderr | src/lib/ai-actions/service.test.ts > approveAndExecuteActionPlan > records partial failure honestly
+[ai-actions] plan=33333333-3333-4333-8333-000000000001 admission=44444444-4444-4444-8444-000000000002 template=fee_reminder send failed: No contact phone
+
+ ✓ src/lib/ai-actions/service.test.ts (16 tests) 47ms
+ ✓ src/lib/smart-followups/triggers.test.ts (18 tests) 39ms
+ ✓ src/lib/coaching/validation.test.ts (42 tests) 30ms
+ ✓ src/lib/copilot/validation.test.ts (26 tests) 32ms
+ ✓ src/lib/ai-actions/planner.test.ts (26 tests) 30ms
+ ✓ src/lib/intelligence/ui.test.ts (27 tests) 30ms
+ ✓ src/lib/smart-followups/validation.test.ts (16 tests) 24ms
+ ✓ src/lib/exams/validation.test.ts (16 tests) 20ms
+ ✓ src/lib/intelligence/validation.test.ts (7 tests) 15ms
+ ✓ src/lib/exams/ui.test.ts (5 tests) 12ms
+stderr | src/lib/coaching/admissions-rls.integration.test.ts
+Skipping coaching admissions RLS integration tests: apply migration 042 and set RUN_COACHING_RLS=true.
+
+ ↓ src/lib/coaching/admissions-rls.integration.test.ts (15 tests | 15 skipped)
+stderr | src/lib/coaching/rls.integration.test.ts
+Skipping coaching RLS integration tests: apply migration 041 and set RUN_COACHING_RLS=true.
+
+ ↓ src/lib/coaching/rls.integration.test.ts (11 tests | 11 skipped)
+
+ Test Files  17 passed | 2 skipped (19)
+      Tests  320 passed | 26 skipped (346)
+   Start at  22:59:37
+   Duration  5.01s (transform 1.81s, setup 0ms, import 3.82s, tests 807ms, environment 6ms)
+

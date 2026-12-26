@@ -1,0 +1,1 @@
+cd C:\klasify && node --version

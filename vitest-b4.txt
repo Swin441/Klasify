@@ -1,0 +1,39 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90mC:/klasify[39m
+
+ [32m✓[39m src/lib/api/v1/pagination.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 111[2mms[22m[39m
+ [32m✓[39m src/lib/media/blob-cache.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 156[2mms[22m[39m
+ [32m✓[39m src/i18n/icu-safety.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 595[2mms[22m[39m
+     [33m[2m✓[22m[39m every {{…}} / raw-HTML message is consumed via t.raw() or t.rich() [33m 590[2mms[22m[39m
+ [32m✓[39m src/lib/flows/edges.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m src/lib/flows/layout.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 69[2mms[22m[39m
+ [32m✓[39m src/lib/api-keys/keys.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m src/lib/webhooks/ssrf.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m src/lib/flows/validate.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+[90mstderr[2m | src/lib/webhooks/deliver.test.ts[2m > [22m[2mdispatchWebhookEvent[2m > [22m[2mrecords an atomic failure (RPC) when the endpoint errors
+[22m[39m[webhooks] delivery to b failed: endpoint responded 500
+
+[90mstderr[2m | src/lib/webhooks/deliver.test.ts[2m > [22m[2mdispatchWebhookEvent[2m > [22m[2mblocks a non-public target (SSRF guard) without fetching
+[22m[39m[webhooks] refusing non-public delivery target for c
+
+ [32m✓[39m src/lib/webhooks/deliver.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/lib/flows/dispatch.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/lib/webhooks/events.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/i18n/messages.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/lib/flows/engine.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/lib/storage/upload-media.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/api/v1/contacts.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/flows/fallback.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/media/gallery.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/media/filename.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/lib/broadcast-retry.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/api-keys/scopes.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/api/v1/conversations.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/webhooks/endpoints.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/lib/webhooks/sign.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m23 passed[39m[22m[90m (23)[39m
+[2m      Tests [22m [1m[32m241 passed[39m[22m[90m (241)[39m
+[2m   Start at [22m 11:18:25
+[2m   Duration [22m 8.29s[2m (transform 1.89s, setup 0ms, import 8.60s, tests 1.39s, environment 9ms)[22m
+

@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // Edit Admission sheet — PATCH /api/admissions/[id] with only the
 // fields the user actually changed. The server re-validates course/
@@ -157,7 +158,7 @@ export function EditAdmissionSheet({
     setSaving(true);
     setServerError(null);
     try {
-      const resp = await fetch(`/api/admissions/${admission.id}`, {
+      const resp = await apiFetch(`/api/admissions/${admission.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

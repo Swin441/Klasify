@@ -1,0 +1,76 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90mC:/klasify[39m
+
+ [32m✓[39m src/lib/auth/invitations.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 134[2mms[22m[39m
+ [32m✓[39m src/lib/communications/service.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 69[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/meta-api.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 216[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-lifecycle.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 128[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-send-builder.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/registration.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+ [32m✓[39m src/lib/currency.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 320[2mms[22m[39m
+[90mstderr[2m | src/lib/automations/engine.test.ts[2m > [22m[2mrunAutomationsForTrigger — tenant isolation[2m > [22m[2mrefuses to dispatch when the contact is not in the account (GHSA-63cv-2c49-m5v3)
+[22m[39m[automations] contact not in account, refusing dispatch victim-contact-uuid
+
+ [32m✓[39m src/lib/automations/engine.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m src/lib/ai/auto-reply.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/mirror-inbound-media.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/broadcast-resume.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-body.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/encryption.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m src/lib/auth/api-context.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-validators.test.ts [2m([22m[2m40 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/send-message.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+[90mstderr[2m | src/lib/whatsapp/broadcast-core.test.ts[2m > [22m[2mcreateBroadcast atomicity (#370)[2m > [22m[2mthrows and leaves no orphaned parent when the atomic create fails
+[22m[39m[broadcast-core] create broadcast error: { message: [32m'recipient insert failed'[39m }
+
+ [32m✓[39m src/lib/whatsapp/broadcast-core.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+[90mstderr[2m | src/lib/ai-actions/service.test.ts[2m > [22m[2mapproveAndExecuteActionPlan[2m > [22m[2mrecords partial failure honestly
+[22m[39m[ai-actions] plan=33333333-3333-4333-8333-000000000001 admission=44444444-4444-4444-8444-000000000002 template=fee_reminder send failed: No contact phone
+
+ [32m✓[39m src/lib/ai-actions/service.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-header-handle.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/lib/dashboard/date-utils.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+[90mstderr[2m | src/lib/ai/usage.test.ts[2m > [22m[2mlogAiUsage[2m > [22m[2mnever throws when the insert errors
+[22m[39m[ai usage] log insert failed: { message: [32m'boom'[39m }
+
+ [32m✓[39m src/lib/ai/usage.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/lib/ai/generate.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/lib/ai/knowledge.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m src/lib/communications/ui.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/lib/ai/embeddings.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/phone-utils.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-webhook.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/lib/automations/validate.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+[90mstderr[2m | src/lib/auth/account.test.ts[2m > [22m[2mgetCurrentAccount[2m > [22m[2mmaps a profiles query error to 'Could not load account context'
+[22m[39m[getCurrentAccount] profile fetch error: { code: [32m'PGRST200'[39m }
+
+[90mstderr[2m | src/lib/auth/account.test.ts[2m > [22m[2mgetCurrentAccount[2m > [22m[2mmaps an accounts query error to 'Could not load account context'
+[22m[39m[getCurrentAccount] account fetch error: { code: [32m'PGRST200'[39m }
+
+ [32m✓[39m src/lib/auth/account.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m src/lib/ai-actions/planner.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m src/lib/communications/validation.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/meta-api.media.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m src/lib/auth/roles.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/resolve-conversation.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+[90mstderr[2m | src/lib/whatsapp/webhook-signature.test.ts[2m > [22m[2mverifyMetaWebhookSignature[2m > [22m[2mfail-closed when secret is missing[2m > [22m[2mrejects even a correctly-formed signature when no secret is configured
+[22m[39m[webhook] META_APP_SECRET is not set — rejecting request. Configure the env var (Meta → App Settings → Basic → App Secret) to enable signature verification.
+
+ [32m✓[39m src/lib/whatsapp/webhook-signature.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/interactive.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/lib/automations/builder-tree.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/lib/presence.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/meta-api.resumable.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-components.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/ai/handoff.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/lib/ai/chunk.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/lib/ai/context.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/whatsapp/template-status-normalize.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/ai/config.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/ai/query.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m46 passed[39m[22m[90m (46)[39m
+[2m      Tests [22m [1m[32m577 passed[39m[22m[90m (577)[39m
+[2m   Start at [22m 11:16:44
+[2m   Duration [22m 19.51s[2m (transform 3.24s, setup 0ms, import 18.62s, tests 2.35s, environment 15ms)[22m
+

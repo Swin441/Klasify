@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
@@ -80,7 +81,7 @@ export default function EditCoursePage() {
     setSubmitting(true);
     setError(null);
     try {
-      const resp = await fetch(`/api/courses/${id}`, {
+      const resp = await apiFetch(`/api/courses/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -125,7 +126,7 @@ export default function EditCoursePage() {
           <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="exam_id">{t("exam")}</Label>
+          <Label htmlFor="exam_id">{t("optionalExam")}</Label>
           <Select name="exam_id" value={selectedExam} onValueChange={(v) => setSelectedExam(v ?? "")} disabled={!canSendMessages}>
             <SelectTrigger><SelectValue placeholder={t("selectExam")} /></SelectTrigger>
             <SelectContent>
@@ -134,6 +135,7 @@ export default function EditCoursePage() {
               ))}
             </SelectContent>
           </Select>
+          <p className="text-xs text-muted-foreground">{t("examOptionalHint")}</p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="description">{t("description")}</Label>

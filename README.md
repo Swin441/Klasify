@@ -41,12 +41,15 @@ OS. Full self-host docs live at [klasify.tech/docs](https://klasify.tech/docs).
   attendance, outstanding fees, admission welcome, exam results) with
   idempotent execution and an operational follow-up queue. No-code
   message automations and a visual flow builder are included.
-- **AI assistant** — bring your own OpenAI or Anthropic key (stored
-  encrypted; no per-seat AI fee, your data stays yours). One-click
-  drafted replies, an auto-reply bot with human handoff, and a
-  knowledge base (Postgres full-text, or semantic pgvector when an
-  embeddings key is set). An **AI copilot** proposes institute actions
-  for human approval — nothing executes without a click.
+- **Klasify AI** — one unified AI layer over your institute data. Bring
+  your own OpenAI or Anthropic key (stored encrypted; no per-seat AI
+  fee, your data stays yours). **ASK** natural-language questions about
+  your institute, **UNDERSTAND** insights, analysis, and
+  recommendations, and **ACT** through human-approved action plans —
+  nothing executes without a click. Supports AI-assisted reply drafting,
+  an auto-reply bot with human handoff, a knowledge base (Postgres
+  full-text, or semantic pgvector when an embeddings key is set), and
+  institute Q&A with insights and suggested actions for approval.
 - **Team accounts** — invite staff by link, role-based access
   (owner / admin / agent / viewer), ownership transfer. Every install
   is account-scoped (one account = one institute).

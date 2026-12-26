@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
@@ -128,7 +129,7 @@ export default function EditBatchPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const resp = await fetch(`/api/batches/${id}`, {
+      const resp = await apiFetch(`/api/batches/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -176,7 +177,7 @@ export default function EditBatchPage() {
           <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={200} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="exam">{t("exam")}</Label>
+          <Label htmlFor="exam">{t("optionalExam")}</Label>
           <Select name="exam" value={selectedExam} onValueChange={(v) => { setSelectedExam(v ?? ""); setSelectedCourse(""); }} disabled={!canSendMessages}>
             <SelectTrigger><SelectValue placeholder={t("selectExam")} /></SelectTrigger>
             <SelectContent>
@@ -185,6 +186,7 @@ export default function EditBatchPage() {
               ))}
             </SelectContent>
           </Select>
+          <p className="text-xs text-muted-foreground">{t("examFilterHint")}</p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="course_id">{t("course")}</Label>

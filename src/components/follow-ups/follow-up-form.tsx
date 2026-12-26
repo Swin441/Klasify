@@ -1,4 +1,5 @@
 'use client'
+import { apiFetch } from "@/lib/api-client";
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -75,7 +76,7 @@ export function FollowUpForm({ initialContactId, initialDealId }: FollowUpFormPr
       return
     }
     setSaving(true)
-    const response = await fetch('/api/follow-ups', {
+    const response = await apiFetch('/api/follow-ups', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // Admission Detail Sheet — CRM-style right-side sheet for a single
 // admission, following DealDetailSheet's conventions.
@@ -156,7 +157,7 @@ export function AdmissionDetailSheet({
     if (!admission || cancelling) return;
     setCancelling(true);
     try {
-      const resp = await fetch(`/api/admissions/${admission.id}`, {
+      const resp = await apiFetch(`/api/admissions/${admission.id}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'cancel' }),

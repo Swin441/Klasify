@@ -1,0 +1,23 @@
+
+> klasify@1.0.0 build
+> next build
+
+▲ Next.js 16.2.12 (Turbopack)
+- Environments: .env.local
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.2min
+  Running TypeScript ...
+Failed to type check.
+
+.next/dev/types/routes.d.ts:219:6
+Type error: ';' expected.
+
+  [90m217 |[0m   }
+  [90m218 |[0m }
+[31m[1m>[0m [90m219 |[0m t.js [33mApp[0m [33mRouter[0m route handlers
+  [90m    |[0m      [31m[1m^[0m
+  [90m220 |[0m    * @example
+  [90m221 |[0m    * [32m``[0m[32m`tsx[0m
+  [90m222 |[0m [32m   * export async function GET(request: NextRequest, context: RouteContext<'/api/users/[i...[0m
+Next.js build worker exited with code: 1 and signal: null

@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // Attendance (/attendance) — Phase 5 operations UI.
@@ -159,7 +160,7 @@ export default function AttendancePage() {
     if (!batchId) return;
     setSaving(true);
     try {
-      const resp = await fetch(
+      const resp = await apiFetch(
         `/api/attendance/batches/${encodeURIComponent(batchId)}/session`,
         {
           method: 'POST',
@@ -191,7 +192,7 @@ export default function AttendancePage() {
     if (!sessionId || finalizing) return;
     setFinalizing(true);
     try {
-      const resp = await fetch(
+      const resp = await apiFetch(
         `/api/attendance/sessions/${encodeURIComponent(sessionId)}/finalize`,
         {
           method: 'POST',

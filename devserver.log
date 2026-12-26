@@ -1,0 +1,20 @@
+
+> klasify@1.0.0 dev
+> next dev
+
+▲ Next.js 16.2.12 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.4:3000
+- Environments: .env.local
+✓ Ready in 2.7s
+⚠ Slow filesystem detected. The benchmark took 433ms. If C:\klasify\.next/dev is a network drive, consider moving it to a local folder.
+See more: https://nextjs.org/docs/app/guides/local-development
+
+ GET /login 200 in 4.4s (next.js: 1229ms, proxy.ts: 1050ms, application-code: 2.1s)
+ GET /login 200 in 191ms (next.js: 22ms, proxy.ts: 13ms, application-code: 156ms)
+ GET /login 200 in 241ms (next.js: 19ms, proxy.ts: 14ms, application-code: 208ms)
+ GET /login 200 in 160ms (next.js: 16ms, proxy.ts: 12ms, application-code: 132ms)
+ GET /login 200 in 240ms (next.js: 25ms, proxy.ts: 16ms, application-code: 200ms)
+ GET / 307 in 11.2s (next.js: 769ms, proxy.ts: 7.7s, application-code: 2.8s)
+ GET /dashboard 200 in 11.0s (next.js: 1467ms, proxy.ts: 514ms, application-code: 9.1s)
+[?25h

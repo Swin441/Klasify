@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // CreateExamSheet - create one exam event (Phase 7).
@@ -124,7 +125,7 @@ export function CreateExamSheet({
           maximum_marks: Number(s.maxMarks),
         })),
       };
-      const resp = await fetch('/api/exam-events', {
+      const resp = await apiFetch('/api/exam-events', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

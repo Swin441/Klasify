@@ -15,6 +15,11 @@ export interface GenerateArgs {
   systemPrompt: string
   /** Recent conversation turns, oldest first. */
   messages: ChatMessage[]
+  /**
+   * Optional completion-token cap override; defaults to MAX_OUTPUT_TOKENS
+   * (see `providers/shared`).
+   */
+  maxOutputTokens?: number
 }
 
 /**
@@ -31,6 +36,7 @@ export async function generateReply(args: GenerateArgs): Promise<GenerateResult>
     systemPrompt,
     messages,
     timeoutMs,
+    maxOutputTokens: args.maxOutputTokens,
   }
 
   let result: { text: string; usage: AiUsage | null }

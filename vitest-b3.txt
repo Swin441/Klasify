@@ -1,0 +1,50 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90mC:/klasify[39m
+
+[90mstderr[2m | src/app/api/whatsapp/send/route.test.ts[2m > [22m[2mPOST /api/whatsapp/send — role enforcement[2m > [22m[2mrefuses a viewer with 403 and never reaches Meta
+[22m[39mError in WhatsApp send POST: ForbiddenError: This action requires the 'agent' role or higher
+    at requireRole (C:/klasify/src/lib/auth/account.ts:185:11)
+[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
+    at Module.POST (C:/klasify/src/app/api/whatsapp/send/route.ts:35:45)
+    at C:/klasify/src/app/api/whatsapp/send/route.test.ts:301:17
+    at [90mfile:///C:/klasify/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:20 {
+  status: [33m403[39m
+}
+
+ [32m✓[39m src/app/api/whatsapp/send/route.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+ [32m✓[39m src/app/api/contacts/[id]/tags/route.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+ [32m✓[39m src/components/ui/dropdown-menu-group-label.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 88[2mms[22m[39m
+ [32m✓[39m src/middleware.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/app/api/ai-actions/plans/route.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 116[2mms[22m[39m
+ [32m✓[39m src/app/api/copilot/route.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m src/components/flows/flow-editor-state.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/app/api/ai-actions/plans/[id]/approve/route.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+[90mstdout[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: idempotent insert (#367)[2m > [22m[2ma replayed delivery is a no-op: no unread bump, no fan-out
+[22m[39m[webhook] duplicate inbound message ignored (idempotent replay): wamid.TEST1
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: template quick-reply buttons (#478)[2m > [22m[2mstores the tap as an interactive reply, not an unsupported message
+[22m[39m[webhook] reply context parent not found: wamid.BROADCAST1
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: template quick-reply buttons (#478)[2m > [22m[2mroutes the tap to flows and fires the interactive_reply trigger
+[22m[39m[webhook] reply context parent not found: wamid.BROADCAST1
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: template quick-reply buttons (#478)[2m > [22m[2mfalls back to the label when the template button carries no payload
+[22m[39m[webhook] reply context parent not found: wamid.BROADCAST1
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: inbound media is mirrored (#466)[2m > [22m[2mfalls back to the proxy URL when the upload is refused
+[22m[39m[mirror-media] upload failed for 1234567890123456 (image/jpeg): mime type not supported
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: inbound media is mirrored (#466)[2m > [22m[2mfalls back to the proxy URL when the download from Meta throws
+[22m[39m[mirror-media] could not mirror 1234567890123456: Media download failed: 404
+
+[90mstderr[2m | src/app/api/whatsapp/webhook/route.test.ts[2m > [22m[2minbound webhook: inbound media is mirrored (#466)[2m > [22m[2mskips media larger than the bucket accepts, without downloading it
+[22m[39m[mirror-media] skipping 999: 41943040 bytes exceeds the 16777216-byte bucket limit
+
+ [32m✓[39m src/app/api/whatsapp/webhook/route.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 416[2mms[22m[39m
+ [32m✓[39m src/components/flows/shared.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[32m57 passed[39m[22m[90m (57)[39m
+[2m   Start at [22m 11:17:36
+[2m   Duration [22m 8.43s[2m (transform 1.84s, setup 0ms, import 14.60s, tests 919ms, environment 4ms)[22m
+

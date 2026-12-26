@@ -1,0 +1,41 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90mC:/klasify[39m
+
+ [32m✓[39m src/lib/ai-actions/planner.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+[90mstderr[2m | src/lib/ai-actions/service.test.ts[2m > [22m[2mapproveAndExecuteActionPlan[2m > [22m[2mrecords partial failure honestly
+[22m[39m[ai-actions] plan=33333333-3333-4333-8333-000000000001 admission=44444444-4444-4444-8444-000000000002 template=fee_reminder send failed: No contact phone
+
+ [32m✓[39m src/lib/ai-actions/service.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+ [32m✓[39m src/app/api/ai-actions/plans/route.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 131[2mms[22m[39m
+ [31m❯[39m src/app/api/ai-actions/plans/[id]/approve/route.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 64[2mms[22m[39m
+[31m     [31m×[31m forbids viewers[39m[32m 40[2mms[22m[39m
+     [32m✓[39m returns 404 for an unknown plan id[32m 6[2mms[22m[39m
+     [32m✓[39m forwards templateId and returns the reloaded plan[32m 15[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/app/api/ai-actions/plans/[id]/approve/route.test.ts[2m > [22mPOST /api/ai-actions/plans/[id]/approve[2m > [22mforbids viewers
+[31m[1mAssertionError[22m: expected 500 to be 403 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 403[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m src/app/api/ai-actions/plans/[id]/approve/route.test.ts:[2m108:24[22m[39m
+    [90m106|[39m       params[33m:[39m [33mPromise[39m[33m.[39m[34mresolve[39m({ id[33m:[39m [33mPLAN_ID[39m })[33m,[39m
+    [90m107|[39m     })[33m;[39m
+    [90m108|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m403[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m109|[39m   })[33m;[39m
+    [90m110|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m49 passed[39m[22m[90m (50)[39m
+[2m   Start at [22m 11:04:12
+[2m   Duration [22m 3.43s[2m (transform 1.12s, setup 0ms, import 2.47s, tests 288ms, environment 1ms)[22m
+

@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from "@/lib/api-client";
 
 // ============================================================
 // CreateClassSheet - create or edit one scheduled class (Phase 14).
@@ -113,12 +114,12 @@ export function CreateClassSheet({
         notes: form.notes.trim(),
       };
       const resp = editClass
-        ? await fetch(`/api/schedule/${encodeURIComponent(editClass.id)}`, {
+        ? await apiFetch(`/api/schedule/${encodeURIComponent(editClass.id)}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
           })
-        : await fetch('/api/schedule', {
+        : await apiFetch('/api/schedule', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
