@@ -27,16 +27,6 @@
 -- ============================================================
 
 -- ============================================================
--- FK-TARGET UNIQUE KEYS
---
--- Composite FKs require a unique index on the referenced
--- (account_id, id) pair. payments already has this from migration
--- 044; fee_installments needs one for payment_allocations.
--- ============================================================
-CREATE UNIQUE INDEX IF NOT EXISTS idx_fee_installments_account_id
-  ON fee_installments(account_id, id);
-
--- ============================================================
 -- FEE INSTALLMENTS
 --
 -- One row per scheduled payment obligation for an admission.
@@ -67,6 +57,11 @@ CREATE TABLE IF NOT EXISTS fee_installments (
     REFERENCES admissions(account_id, id)
     ON DELETE CASCADE
 );
+
+-- Composite FK target required by payment_allocations(account_id, installment_id).
+-- The index must be created after fee_installments exists.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_fee_installments_account_id
+  ON fee_installments(account_id, id);
 
 CREATE INDEX IF NOT EXISTS idx_fee_installments_account
   ON fee_installments(account_id);
