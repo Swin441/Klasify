@@ -141,7 +141,8 @@ export function validateAttendanceSaveInput(input: unknown): string | null {
   for (const rec of records) {
     const err = validateAttendanceRecord(rec)
     if (err) return err
-    const { admission_id } = rec as any
+    const row = rec as Record<string, unknown>
+    const admission_id = String(row['admission_id'])
     if (seen.has(admission_id)) {
       return `duplicate admission_id ${admission_id}`
     }
