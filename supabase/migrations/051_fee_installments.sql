@@ -58,6 +58,12 @@ CREATE TABLE IF NOT EXISTS fee_installments (
     ON DELETE CASCADE
 );
 
+-- Composite FK target required by payment_allocations(account_id, payment_id).
+-- payments has a UUID primary key, but the account-scoped composite FK
+-- needs a matching unique target to enforce tenant isolation.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_account_id
+  ON payments(account_id, id);
+
 -- Composite FK target required by payment_allocations(account_id, installment_id).
 -- The index must be created after fee_installments exists.
 CREATE UNIQUE INDEX IF NOT EXISTS idx_fee_installments_account_id
