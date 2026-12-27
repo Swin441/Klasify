@@ -49,7 +49,7 @@ const ADM_B = '22222222-2222-4222-8222-222222222222';
 function makeDb(ruleResults: Array<Record<string, unknown>>) {
   let cursor = 0;
   const eqs: Array<{ column: string; value: unknown }> = [];
-  const self: Record<string, any> = {
+  const self: Record<string, unknown> = {
     select: () => self,
     eq: (column: string, value: unknown) => {
       eqs.push({ column, value });
