@@ -22,7 +22,7 @@ describe('attendance status', () => {
     })
   }
   it('rejects invalid status', () => {
-    expect(isAttendanceStatus('missing' as any)).toBeFalsy()
+    expect(isAttendanceStatus('missing' as unknown as AttendanceStatus)).toBeFalsy()
     expect(validateAttendanceStatus('missing')).toMatch(/status must be one of/)
   })
   it('rejects null', () => {
@@ -71,7 +71,7 @@ describe('attendance record', () => {
     expect(validateAttendanceRecord(rec)).toMatch(/admission_id must be a valid UUID/)
   })
   it('rejects invalid status', () => {
-    const rec = { ...validRec, status: 'missing' as any }
+    const rec = { ...validRec, status: 'missing' as unknown as AttendanceStatus }
     expect(validateAttendanceRecord(rec)).toMatch(/status must be one of/)
   })
   it('rejects missing record', () => {
@@ -98,7 +98,7 @@ describe('attendance save input', () => {
     expect(validateAttendanceSaveInput(inp)).toMatch(/cannot be empty/)
   })
   it('rejects invalid record inside array', () => {
-    const inp = { ...base, records: [{ ...base.records[0], status: 'missing' as any }] }
+    const inp = { ...base, records: [{ ...base.records[0], status: 'missing' as unknown as AttendanceStatus }] }
     expect(validateAttendanceSaveInput(inp)).toMatch(/status must be one of/)
   })
   it('rejects duplicate admission_id', () => {
