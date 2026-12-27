@@ -106,8 +106,8 @@ function makeDb(tables: Record<string, QueryResult | QueryResult[]> = {}) {
     return queue.length > 0 ? (queue.shift() as QueryResult) : ok(null);
   };
 
-  function builder(table: string): Record<string, any> {
-    const b: Record<string, any> = {
+  function builder(table: string): Record<string, unknown> {
+    const b: Record<string, unknown> = {
       from: (t: string) => builder(t),
       select: (..._args: unknown[]) => builder(table),
       eq: (column: string, value: unknown) => {
