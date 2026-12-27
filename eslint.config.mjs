@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored minified opus-recorder encoder worker (served statically).
     "public/opus/**",
+    // Root-level one-off build/debug scripts are not application source.
+    "/*.js",
   ]),
 ]);
 
